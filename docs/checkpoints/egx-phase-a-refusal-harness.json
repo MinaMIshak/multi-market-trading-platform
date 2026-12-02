@@ -1,0 +1,21 @@
+{
+  "contract": "egx-phase-a-refusal-harness-v1",
+  "status": "REFUSED",
+  "publisher_exercised": false,
+  "review_created": false,
+  "source_authority": "NOT_ESTABLISHED",
+  "membership_interpretation": "NOT_ESTABLISHED",
+  "live_money": false,
+  "reason": "effective date not established",
+  "head": "9b330f4a51df85d3b0d93b75ffc327c22181b053",
+  "evidence_class": "LOCAL_NOT_TRUSTED_ACCEPTANCE",
+  "input_sha256": {
+    "/home/egx-agent/er1-autopilot/state/EVIDENCE/EGX_PHASE_A/schema_v13_rehearsal/20261127T141311Z/platform-rehearsal.db": "95d3bf61b6e8d03b42347a789abd135cc7121148aa693af7c55e56d53b87e93c",
+    "/home/egx-agent/research-data/paper-shadow-operational/data/raw/egid/security_master/undated/_all/market-watch-names.json": "11990fc9608de1be1b08861fd364da8e6908ee215ee24989255f9f927c46c02e"
+  },
+  "inputs_unchanged": true,
+  "checked_at": "2026-12-02T08:46:49.423973+00:00",
+  "tests": "58 focused tests passed in 2.96s; git diff --check passed; independent review and trusted validation pending",
+  "acceptance": "7-12 remain open; refusal is not publisher/review success",
+  "next_action": "Independent Claude review, trusted scanner_product validation, commit bridge and origin sync; retain suitable authoritative effective-date/population evidence before publisher exercise"
+}
