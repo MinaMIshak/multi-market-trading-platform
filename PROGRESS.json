@@ -1252,13 +1252,13 @@
     }
   },
   "phase_a_execution_checkpoint": {
-    "head": "9b330f4a51df85d3b0d93b75ffc327c22181b053",
-    "status": "REFUSAL_HARNESS_PENDING_INDEPENDENT_REVIEW",
+    "head": "923f4e859b85ced7615b9b6f34fe804cb5ced392",
+    "status": "REFUSAL_REGRESSIONS_PENDING_INDEPENDENT_REVIEW",
     "host_evidence": "20261127T141311Z HOST_ACTION_RESULT PASS; retained REHEARSAL_REPORT.json reconciled. COPY_ONLY schema 9 -> 13; canonical identities 319 -> 319; backfill expected/retained 319, missing/unexpected 0; no duplicate universe dates; integrity ok; foreign-key violations 0; migration retry idempotent; source SHA-256 unchanged; production_db_mutated=false; live_money=false.",
     "acceptance_scope": "NEXT_PRODUCT_MILESTONE Phase-A checks 1-6, 13-14 supported by host rehearsal. Checks 7-12 remain open for trusted publisher/review/source-authority evidence. 319 is a schema reconciliation count, not verified exchange membership.",
-    "change": "Read-only explicit-copy preflight harness; retained undated input refuses without publisher or review writes. Basic provenance never establishes authoritative membership.",
-    "tests": "58 focused tests passed locally; trusted scanner_product validation pending for this change.",
-    "next_action": "Independent Claude review, trusted scanner_product validation, commit bridge and origin sync; retain suitable authoritative effective-date/population evidence before publisher exercise",
+    "change": "Close read-only SQLite connection explicitly and cover retained-input refusal cases identified by independent review: digest/size, provider/type, symbol scope, naive completion, effective date after receipt.",
+    "tests": "59 focused tests passed locally (preflight, retained input, publisher); not trusted acceptance.",
+    "next_action": "Independent Claude review, trusted scanner_product validation, commit bridge, origin sync; then obtain separately retained authoritative effective-date and population evidence for checks 7-12.",
     "remaining": "Checks 7-12 remain open. Suitable independently retained effective-date and population evidence required; no schema rehearsal repeated.",
     "egx_current_counts": "Authoritative universe/data-ready/scanned/status counts unverified.",
     "us_current_counts": "Universe/data-ready/scanned/candidates unverified; Phase B gated.",

@@ -4,6 +4,7 @@ Use the preserved rehearsal COPY, not an operational database. Successful basic
 provenance checks still require separately retained authority/date/scope evidence.
 """
 import argparse
+from contextlib import closing
 from datetime import datetime
 import json
 from pathlib import Path
@@ -15,7 +16,7 @@ from app.data.models import RawArtifactManifest
 
 def inspect_input(copy_path, raw_path, ingestion_id, as_of):
     # mode=ro prevents accidental database creation; query_only is defense in depth.
-    with sqlite3.connect(Path(copy_path).resolve().as_uri() + '?mode=ro', uri=True) as db:
+    with closing(sqlite3.connect(Path(copy_path).resolve().as_uri() + '?mode=ro', uri=True)) as db:
         db.execute('PRAGMA query_only=ON')
         db.row_factory = sqlite3.Row
         row = db.execute('SELECT * FROM data_ingestions WHERE ingestion_id = ?',
