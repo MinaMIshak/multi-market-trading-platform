@@ -16,6 +16,9 @@ from app.storage.reference_repository import ReferenceRepository
 
 class MemoryDatabase:
     def __init__(self, connection):
+        connection.execute('PRAGMA foreign_keys=ON')
+        if connection.execute('PRAGMA foreign_keys').fetchone()[0] != 1:
+            raise ValueError('probe requires foreign-key enforcement')
         self.connection = connection
 
     def connect(self):

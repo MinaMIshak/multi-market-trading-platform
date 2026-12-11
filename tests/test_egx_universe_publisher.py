@@ -612,3 +612,70 @@ def test_pit_probe_missing_copy_does_not_create_database(tmp_path):
     with pytest.raises(sqlite3.OperationalError):
         probe(path, tmp_path / 'raw', DAY, datetime.now(timezone.utc))
     assert not path.exists()
+
+
+@pytest.mark.parametrize('admission', ['absent', 'unobserved', 'observed'])
+def test_publisher_probe_isolated_retry(runtime, tmp_path, admission):
+    from tools.egx_phase_a_publisher_probe import probe
+
+    database, _, _ = runtime
+    if admission != 'absent':
+        seed_admission(database, retain_observation=admission == 'observed')
+    # Stabilize the fixture's main file before byte comparison: an unrelated
+    # connection finalizer can otherwise checkpoint its initialization WAL.
+    from contextlib import closing
+    with closing(database.connect()) as connection:
+        connection.execute('PRAGMA wal_checkpoint(TRUNCATE)')
+    before = database.path.read_bytes()
+    result = probe(database.path, DAY, ARTIFACT_SHA)
+    assert database.path.read_bytes() == before
+    assert not (tmp_path / 'raw').exists()
+    assert result['exact_retry'] is True
+    assert result['foreign_keys'] == 1
+    assert result['source_reviews_unchanged'] is True
+    assert result['source_review_count_before'] == result['source_review_count_after'] == 0
+    assert result['membership_effective_date'] is None
+    assert result['independent_review_exercised'] is False
+    assert result['live_money'] is False
+    if admission == 'observed':
+        assert result['attempts'][0]['status'] == 'PUBLISHED_IN_DISPOSABLE_COPY'
+        assert result['attempts'][0]['publication']['ingestion_id'] == result['attempts'][1]['publication']['ingestion_id']
+        assert len(result['disposable_raw_hashes']) == 1
+    else:
+        assert result['attempts'][0]['status'] == 'REFUSED'
+        assert result['database_unchanged'] is True
+        assert result['disposable_raw_hashes'] == {}
+
+
+def test_publisher_probe_missing_copy_does_not_create_database(tmp_path):
+    from tools.egx_phase_a_publisher_probe import probe
+    import sqlite3
+
+    path = tmp_path / 'missing.db'
+    with pytest.raises(sqlite3.OperationalError):
+        probe(path, DAY, ARTIFACT_SHA)
+    assert not path.exists()
+
+
+def test_memory_probe_enforces_foreign_keys():
+    import sqlite3
+    from contextlib import closing
+    from tools.egx_phase_a_pit_probe import MemoryDatabase
+
+    with closing(sqlite3.connect(':memory:')) as connection:
+        connection.executescript('CREATE TABLE parent (id INTEGER PRIMARY KEY);'
+                                 'CREATE TABLE child (parent_id INTEGER REFERENCES parent(id));')
+        database = MemoryDatabase(connection)
+        with pytest.raises(sqlite3.IntegrityError, match='FOREIGN KEY'):
+            database.connect().execute('INSERT INTO child VALUES (1)')
+
+
+def test_memory_probe_refuses_disabled_foreign_keys_in_transaction():
+    import sqlite3
+    from contextlib import closing
+    from tools.egx_phase_a_pit_probe import MemoryDatabase
+
+    with closing(sqlite3.connect(':memory:')) as connection:
+        connection.execute('BEGIN')
+        with pytest.raises(ValueError, match='foreign-key enforcement'):
+            MemoryDatabase(connection)

@@ -1343,5 +1343,32 @@
     "scheduler": "Unchanged; runtime unverified.",
     "hard_blocker": null,
     "live_money": false
+  },
+  "phase_a_publisher_probe_checkpoint": {
+    "head": "b705ea733e307ba127cfa70e5af8da9aa956f52a",
+    "acceptance_scope": "Checks 7-8 advanced, not closed: isolated real publisher twice refuses retained digest without an admission; fixture success/retry covered. No independent review created.",
+    "evidence": "/home/egx-agent/er1-autopilot/state/EVIDENCE/EGX_PHASE_A/publisher_probe/ed5570c92062940fadbcc644f753083c21decf8714c34751af12f1a64ae12d83.json",
+    "tests": "91 affected tests passed; git diff --check passed",
+    "test_evidence": "/home/egx-agent/er1-autopilot/state/EVIDENCE/EGX_PHASE_A/publisher_probe_builder.xml",
+    "remaining": "Independent Claude review -> trusted scanner_product validation -> commit bridge -> origin sync. Operational closure requires permitted use, authoritative population semantics and explicit effective membership date, then retained admission and separate source review.",
+    "next_action": "Review and validate publisher probe transaction; exercise separate lifecycle on suitable retained admission when authority evidence permits.",
+    "egx_counts": "Historical capture 229 rows (227 C/NOPL, 2 B/CORP); authoritative universe/data-ready/scanned/status counts unverified.",
+    "us_counts": "Universe/data-ready/scanned/candidates unverified; Phase B gated.",
+    "deployment": "Unchanged; production not accessed.",
+    "scheduler": "Unchanged; runtime unverified.",
+    "hard_blocker": null,
+    "live_money": false
+  },
+  "phase_a_publisher_probe_fk_correction": {
+    "head": "b705ea733e307ba127cfa70e5af8da9aa956f52a",
+    "acceptance_scope": "Checks 7-8 advanced, not closed: corrected independent-review blocker by enforcing runtime foreign keys in shared memory probe; invalid writes and ineffective pragma activation refused in regression tests.",
+    "evidence": "/home/egx-agent/er1-autopilot/state/EVIDENCE/EGX_PHASE_A/publisher_probe/f7ca4a3daae8af6b5473ac387220ce005e832f1a19fc3c3fc36371d669079b5d.json",
+    "evidence_sha256": "f7ca4a3daae8af6b5473ac387220ce005e832f1a19fc3c3fc36371d669079b5d",
+    "retained_result": "Two admission-unavailable refusals, exact retry, no source review changes, foreign_keys=1, source SHA-256 unchanged. No authoritative effective date inferred.",
+    "tests": "125 affected tests passed; initial run exposed fixture WAL checkpoint timing, corrected by explicitly checkpointing fixture before byte baseline.",
+    "test_evidence": "/home/egx-agent/er1-autopilot/state/EVIDENCE/EGX_PHASE_A/publisher_probe_fk_builder.xml",
+    "remaining": "Independent Claude re-review -> trusted scanner_product validation -> commit bridge -> origin sync. Operational closure requires permitted use, authoritative population semantics and explicit effective membership date, retained admission and separate source review.",
+    "next_action": "Re-review and validate corrected publisher probe transaction; exercise separate lifecycle when suitable authoritative admission evidence is available.",
+    "live_money": false
   }
 }
