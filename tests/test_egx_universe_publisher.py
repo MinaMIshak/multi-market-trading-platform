@@ -572,3 +572,43 @@ def test_published_universe_requires_separate_exact_review(runtime, mismatch, tm
     assert retried_row["ingestion_id"] == row["ingestion_id"]
     assert retried_document == document
     assert retried_reviews == review_ids
+
+    from tools.egx_phase_a_pit_probe import probe
+    before_probe = database.path.read_bytes()
+    result = probe(database.path, tmp_path / "raw", DAY, datetime.now(timezone.utc))
+    assert result["status"] == "AVAILABLE"
+    assert result["review_ids"] == list(review_ids)
+    assert result["review_created"] is False
+    assert probe(database.path, tmp_path / "raw", DAY, before_review)["status"] == "REFUSED"
+    assert database.path.read_bytes() == before_probe
+
+
+def test_retained_copy_pit_probe_preserves_source(runtime, tmp_path):
+    """Real reader refusal; all diagnostic writes stay in memory."""
+    from tools.egx_phase_a_pit_probe import probe
+
+    database, security_master, references = runtime
+    seed_admission(database)
+    publish_egx_universe(security_master=security_master, references=references,
+                         snapshot_date=DAY, artifact_sha256=ARTIFACT_SHA)
+    before = database.path.read_bytes()
+    raw_before = {str(p): p.read_bytes() for p in (tmp_path / 'raw').rglob('*') if p.is_file()}
+    result = probe(database.path, tmp_path / 'raw', DAY, datetime.now(timezone.utc))
+    assert result['status'] == 'REFUSED'
+    assert result['reason'] == 'source validation evidence unavailable'
+    assert result['source_review_count_before'] == result['source_review_count_after'] == 0
+    assert result['review_created'] is False
+    assert result['membership_effective_date'] is None
+    assert result['live_money'] is False
+    assert database.path.read_bytes() == before
+    assert raw_before == {str(p): p.read_bytes() for p in (tmp_path / 'raw').rglob('*') if p.is_file()}
+
+
+def test_pit_probe_missing_copy_does_not_create_database(tmp_path):
+    from tools.egx_phase_a_pit_probe import probe
+    import sqlite3
+
+    path = tmp_path / 'missing.db'
+    with pytest.raises(sqlite3.OperationalError):
+        probe(path, tmp_path / 'raw', DAY, datetime.now(timezone.utc))
+    assert not path.exists()

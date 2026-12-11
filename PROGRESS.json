@@ -1328,5 +1328,20 @@
       "next_action": "Validate this transaction; advance publisher/review/PIT retained-input refusal evidence for checks 7-11 while authoritative source evidence remains outstanding.",
       "live_money": false
     }
+  },
+  "phase_a_pit_probe_checkpoint": {
+    "head": "65a14de4b543a3304b4e90c8e326ea90d56eeca1",
+    "acceptance_scope": "Checks 9-11 advanced, not closed: real PIT reader exercised on memory backup; retained copy refused missing dated universe; fixtures prove unreviewed refusal and reviewed success with receipt boundary.",
+    "evidence": "/home/egx-agent/er1-autopilot/state/EVIDENCE/EGX_PHASE_A/pit_probe/edbd2c208da34830bbb183798ab7cab01d96dbee9c764ce2e85af217ef7c8fa8.json",
+    "tests": "87 affected tests passed; retained copy SHA-256 unchanged; git diff --check passed",
+    "test_evidence": "/home/egx-agent/er1-autopilot/state/EVIDENCE/EGX_PHASE_A/pit_probe_builder.xml",
+    "remaining": "Independent Claude review -> trusted scanner_product validation -> commit bridge -> origin sync. Operational closure requires permitted use, authoritative population semantics and explicit effective membership date.",
+    "next_action": "Validate probe transaction; use retained authority evidence when available to exercise separate publisher/review lifecycle on a disposable copy.",
+    "egx_counts": "Historical capture: 229 rows, 227 C/NOPL and 2 B/CORP; authoritative universe/data-ready/scanned/status counts unverified.",
+    "us_counts": "Unverified; Phase B gated.",
+    "deployment": "Unchanged; production not accessed.",
+    "scheduler": "Unchanged; runtime unverified.",
+    "hard_blocker": null,
+    "live_money": false
   }
 }
