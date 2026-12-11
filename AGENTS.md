@@ -1,5 +1,17 @@
 # Unified EGX + US Trading Platform — Agent Constitution
 
+## Edge-first rule (operator direction, 2026-12-11; overrides conflicting supervisor missions)
+
+Follow `docs/EDGE_FIRST_PLAN.md`. Until a strategy passes its gate:
+
+- Work only on strategy edge: backtests, pre-registered hypotheses, the daily
+  forward shadow of a passing arm, and fixes those need.
+- Do not add evidence/attestation/provenance, delivery, US or intraday modules.
+- Do not add a module without a caller that runs in the daily or weekly job.
+- Do not tune parameters on backtest results; register a new version instead.
+- Any task that runs two days without changing a strategy result stops and is
+  reported.
+
 ## Mission
 
 Build and improve the autonomous Paper/Shadow trading platform for:
