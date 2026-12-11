@@ -1421,5 +1421,21 @@
     "scheduler": "Unchanged; runtime unverified.",
     "hard_blocker": null,
     "live_money": false
+  },
+  "phase_a_retained_review_temporal_checkpoint": {
+    "head": "c78b3d7af2f5bd1623aaac12ae33f621a6a41c91",
+    "acceptance_scope": "Criteria 9 and 11 advanced, not closed: executable same-backup before/after retained-review gate with exact universe binding. Criterion 10 still requires separately executed independent review.",
+    "evidence": "/home/egx-agent/er1-autopilot/state/EVIDENCE/EGX_PHASE_A/retained_review_temporal_builder.xml",
+    "evidence_sha256": "c3a21ca1c6fbc7f5443da8f539a8b0bea68cbdc9aa339d77fe783ed39923bde1",
+    "tests": "116 affected tests passed; git diff --check passed",
+    "evidence_scope": "Synthetic fixture lifecycle only; source DB and raw bytes preserved; no authority or independent review created.",
+    "remaining": "Independent Claude review -> trusted scanner_product validation -> commit bridge -> origin sync. Operational closure requires permitted use, authoritative population semantics and explicit effective membership date, admission and separately retained independent review.",
+    "next_action": "Review and validate this transaction; execute the temporal probe against suitable retained universe and independent-review evidence when available.",
+    "egx_counts": "Historical capture 229 rows (227 C/NOPL, 2 B/CORP); current authoritative universe/data-ready/scanned/status counts unverified.",
+    "us_counts": "Current universe/data-ready/scanned/candidate counts unverified; Phase B gated.",
+    "deployment": "Unchanged; production not accessed.",
+    "scheduler": "Unchanged; current runtime unverified.",
+    "hard_blocker": null,
+    "live_money": false
   }
 }

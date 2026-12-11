@@ -580,6 +580,31 @@ def test_published_universe_requires_separate_exact_review(runtime, mismatch, tm
     assert result["review_ids"] == list(review_ids)
     assert result["review_created"] is False
     assert probe(database.path, tmp_path / "raw", DAY, before_review)["status"] == "REFUSED"
+    lifecycle = probe(database.path, tmp_path / "raw", DAY, datetime.now(timezone.utc),
+                      before_review_as_of=before_review,
+                      expected_universe_id=publication.ingestion_id)
+    assert lifecycle['lifecycle_status'] == 'PASS'
+    assert all(lifecycle['lifecycle_checks'].values())
+    assert lifecycle['authoritative_phase_a_closed'] is False
+    assert lifecycle['independent_review_exercised'] is False
+    from tools.egx_phase_a_pit_probe import main as pit_main
+    for identity, exit_code in [(publication.ingestion_id, 0), (str(uuid4()), 2)]:
+        assert pit_main([
+            '--rehearsal-copy', str(database.path), '--raw-root', str(tmp_path / 'raw'),
+            '--query-date', DAY.isoformat(), '--as-of', datetime.now(timezone.utc).isoformat(),
+            '--before-review-as-of', before_review.isoformat(),
+            '--expected-universe-id', identity,
+        ]) == exit_code
+    for clock, identity in [(datetime.now(timezone.utc), publication.ingestion_id),
+                            (before_review, str(uuid4())),
+                            (datetime(2020, 1, 1, tzinfo=timezone.utc), publication.ingestion_id)]:
+        failed = probe(database.path, tmp_path / "raw", DAY, datetime.now(timezone.utc),
+                       before_review_as_of=clock, expected_universe_id=identity)
+        assert failed['lifecycle_status'] == 'INCOMPLETE_OR_FAILED'
+    assert reviewed_raw == {
+        path.relative_to(tmp_path / "raw"): path.read_bytes()
+        for path in (tmp_path / "raw").rglob("*") if path.is_file()
+    }
     assert database.path.read_bytes() == before_probe
 
 
@@ -789,3 +814,16 @@ def test_publisher_probe_cli_requires_exercised_pit_refusal(
     assert emitted['probe_checks']['publisher_created_no_review'] is True
     assert emitted['probe_checks']['pit_refused_without_review'] is (expected == 0)
     assert emitted['authoritative_phase_a_closed'] is False
+
+
+@pytest.mark.parametrize('before,after,identity', [
+    (datetime(2026, 1, 1), datetime(2026, 1, 2, tzinfo=timezone.utc), 'id'),
+    (datetime(2026, 1, 2, tzinfo=timezone.utc), datetime(2026, 1, 1, tzinfo=timezone.utc), 'id'),
+    (datetime(2026, 1, 1, tzinfo=timezone.utc), datetime(2026, 1, 2, tzinfo=timezone.utc), None),
+])
+def test_temporal_probe_rejects_invalid_request_before_open(tmp_path, before, after, identity):
+    from tools.egx_phase_a_pit_probe import probe
+    with pytest.raises(ValueError, match='ordered aware'):
+        probe(tmp_path / 'missing.db', tmp_path / 'raw', DAY, after,
+              before_review_as_of=before, expected_universe_id=identity)
+    assert not (tmp_path / 'missing.db').exists()
