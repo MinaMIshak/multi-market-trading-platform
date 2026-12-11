@@ -47,6 +47,8 @@ from app.us import nyse_calendar
 from app.us.sources import US_DAILY_SOURCE
 from app.us.universe import (NASDAQ_LISTED_URL, OTHER_LISTED_URL, SCANNER_BODY, SCANNER_URL, build_universe,
                              parse_master, parse_scanner)
+from app.us.universe_store import RESULT_SCHEMA as RETENTION_SCHEMA
+from app.us.universe_store import UsUniverseStoreError, retain_us_universe
 
 SCHEMA = "us-ranking-report-v1"
 SNAPSHOT_FIELDS = ("industry", "market_cap", "earnings_next", "earnings_last", "eps_surprise_pct",
@@ -82,6 +84,25 @@ def collect_universe(fetcher, data_root, *, size):
     universe = build_universe(master, parse_scanner(payload), size=size)
     universe["provenance"] = provs
     return universe
+
+
+def retain_collected_universe(directory, universe):
+    """Opt-in write-once retention of the collected universe summary (new-listing baseline history).
+
+    ``directory`` None means NOT_CONFIGURED. The store clock is the real UTC
+    clock, never the run's injected ``now``: ``retrieved_at`` is real time, so
+    the store's future/backdating gates compare like with like. A refusal is
+    reported, never raised: ranking does not depend on retention, and the
+    new-listing job fails closed on missing history.
+    """
+    if directory is None:
+        return {"schema_version": RETENTION_SCHEMA, "status": "NOT_CONFIGURED"}
+    try:
+        result = retain_us_universe(str(directory), universe)
+    except UsUniverseStoreError as exc:
+        detail = None if exc.detail is None else str(exc.detail)[:200]
+        return {"schema_version": RETENTION_SCHEMA, "status": "REFUSED", "reason": exc.reason, "detail": detail}
+    return {key: result[key] for key in ("schema_version", "status", "identity", "observed_at", "retained_count")}
 
 
 def verify_sessions(spx_rows, *, now):
@@ -266,11 +287,14 @@ def rank(acquired, universe, sessions, *, now, ledger_path):
     return records, median, next_session, new, lifecycles
 
 
-def run(*, data_root, state_dir, tv_python, tv_script, size=500, now=None, fetcher=None, fetch=fetch_stream):
+def run(*, data_root, state_dir, tv_python, tv_script, size=500, now=None, fetcher=None, fetch=fetch_stream,
+        universe_store=None):
     now = now or datetime.now(timezone.utc)
     state_dir = Path(state_dir)
     fetcher = fetcher or Fetcher(spacing={"query1.finance.yahoo.com": 1.0})
     universe = collect_universe(fetcher, data_root, size=size)
+    # Immediately after collection, so the store's observation-lag gate is met before slow acquisition.
+    retention = retain_collected_universe(universe_store, universe)
     from app.us import benchmarks as us_benchmarks
     benchmark_status = us_benchmarks.fetch_and_store(data_root, now=now, tv_python=tv_python, tv_script=tv_script,
                                                      fetch=fetch)
@@ -298,7 +322,7 @@ def run(*, data_root, state_dir, tv_python, tv_script, size=500, now=None, fetch
         "licensing": US_DAILY_SOURCE["licensing"], "live_money": False,
         "counts": dict(Counter(r["classification"] for r in records)), "symbols_ranked": len(records),
         "universe_momentum_median_20_pct": median, "new_candidates": len(new),
-        "universe": {k: v for k, v in universe.items() if k != "members"},
+        "universe": {k: v for k, v in universe.items() if k != "members"}, "universe_retention": retention,
         "acquisition": dict(status), "freshness": dict(fresh), "sessions": sessions, "cross_check": checks,
         "benchmarks": benchmark_status, "snapshot_source": "TradingView scanner at retrieval time (no licence)",
         "costs": {"slippage": str(US_SLIPPAGE), "commission": str(US_COMMISSION)},
@@ -318,20 +342,26 @@ def main(argv=None):
     parser.add_argument("--tv-python", required=True)
     parser.add_argument("--tv-script", default="tools/tradingview_fetch.py")
     parser.add_argument("--size", type=int, default=500)
+    parser.add_argument("--universe-store", default=None)
     args = parser.parse_args(argv)
     for value in (args.data_root, args.state, args.tv_python):
         if not Path(value).is_absolute():
             parser.error("paths must be absolute")
+    if args.universe_store is not None and not Path(args.universe_store).is_absolute():
+        parser.error("paths must be absolute")
     try:
         report = run(data_root=args.data_root, state_dir=args.state, tv_python=args.tv_python,
-                     tv_script=str(Path(args.tv_script).resolve()), size=args.size)
+                     tv_script=str(Path(args.tv_script).resolve()), size=args.size,
+                     universe_store=args.universe_store)
     except (FetchError, SeriesError, ValueError, OSError) as exc:
         print(json.dumps({"status": "FAILED", "error": getattr(exc, "code", str(exc))[:200], "live_money": False}))
         return 1
     print(json.dumps({"status": "RANKED", "session": report["session"], "counts": report["counts"],
                       "acquisition": report["acquisition"], "freshness": report["freshness"],
                       "sessions": report["sessions"]["status"], "cross_check": report["cross_check"]["counts"],
-                      "new_candidates": report["new_candidates"], "live_money": False}, sort_keys=True))
+                      "new_candidates": report["new_candidates"],
+                      "universe_retention": report["universe_retention"]["status"], "live_money": False},
+                     sort_keys=True))
     return 0
 
 

@@ -54,6 +54,7 @@
     }
   },
   "us": {
+    "phase_b_new_listing": "Implementation chain pure builder -> retained baseline -> retained admissions -> universe retention store -> us_run opt-in retention + read-only selection job exists; no store provisioned, not scheduled, no retained history yet, so no new-listing population has been produced.",
     "configured_universe": null,
     "data_ready": null,
     "eligible": null,
@@ -1249,6 +1250,18 @@
         "PROGRESS.json"
       ],
       "tests": "Written by file-only Claude paced executor; NOT run. A later file-only closure cycle statically re-checked the module and tests against the reused helpers (news_event_store directory/lock/write-once, news_event_record _pairs/_constant, card-report loader _read_regular, provenance(), build_universe) and found no defect; no code change. Host validation at 909d057 then FAILED 1/1245: tests/test_news_event_status.py::test_declared_gaps_match_the_code rejected the direct app.news_event_record/app.news_event_store imports. A file-only fix cycle replaced them with local equivalents (MAX_BYTES 256 KiB, _pairs/_constant, _RECORD_NAME/_TEMP_NAME, _open_directory, _write_once raising UsUniverseStoreError directly; the _translated wrapper removed), behavior unchanged; tests/test_news_event_status.py and app.news_event_* untouched; NOT run. Host validation required, and the trusted profile must collect tests/test_us_universe_store.py (it imports helpers from tests/test_us_new_listing_retained.py)."
+    },
+    "us_new_listing_job": {
+      "status": "IMPLEMENTED_PENDING_HOST_VALIDATION",
+      "summary": "Phase B fifth unit: producer and consumer for the retained new-listing path. (1) app.us_run gains opt-in --universe-store <abs dir> (run(universe_store=None)): immediately after collect_universe, retain_collected_universe passes the collected universe unchanged to the existing retain_us_universe at the real UTC clock (never the injected run clock, since retrieved_at is real time) and records report.universe_retention {schema_version, status RETAINED/ALREADY_RETAINED/NOT_CONFIGURED/REFUSED, reason/detail or identity/observed_at/retained_count}; refusals are reported, never raised, so ranking is unaffected; default run writes nothing new (NOT_CONFIGURED). (2) New read-only host CLI python -m app.us.new_listing_job --universe-dir --data-root --as-of (us-new-listing-job-v1): loads the store with the unchanged load_retained_us_universes, selects under LATEST_CURRENT_THEN_LATEST_BASELINE_IN_WINDOW_V1 (only summaries observed at or before as_of visible; current = unique latest, tie AMBIGUOUS_CURRENT; baseline window measured from the baseline's later directory retrieval and truncated to whole seconds exactly as load_retained_directory_master/build_new_listing_admissions compute it; latest in-window baseline chosen, tie AMBIGUOUS_BASELINE, none NO_BASELINE_IN_WINDOW), then runs the unchanged build_retained_new_listing_admissions under the same declared policy. Writes nothing; one JSON result; exit 0 ADMISSIONS_BUILT, 2 REFUSED (stages INPUT/STORE/SELECTION/BUILD). Labels: ipo_interpretation/trading_eligibility NOT_ESTABLISHED, trading_effect NONE, writes NONE, scheduled false, SHADOW, LIVE_MONEY=false. Not scheduled; tools/us_nightly.sh unchanged; no store directory provisioned; no ranking, route or SYSTEM change.",
+      "files": [
+        "app/us/new_listing_job.py",
+        "app/us_run.py",
+        "tests/test_us_new_listing_job.py",
+        "PROGRESS.json"
+      ],
+      "tests": "Written by file-only Claude paced executor; NOT run. Host validation required, and the trusted profile must collect tests/test_us_new_listing_job.py (it imports helpers from tests/test_us_new_listing_retained.py and tests/test_us_pipeline.py).",
+      "remaining": "Provision a store directory (Phase C) and pass --universe-store from tools/us_nightly.sh; schedule the new-listing job after us_run once >= 28 days of retained history exist (until then it truthfully refuses NO_BASELINE_IN_WINDOW); expose its result in SYSTEM."
     }
   },
   "phase_a_execution_checkpoint": {
