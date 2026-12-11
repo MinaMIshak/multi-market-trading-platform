@@ -2,12 +2,12 @@
 
 Request dates/hashes select existing admissions; they establish no authority.
 No admission, observation or independent source review is created by this probe.
-Existing raw evidence is never read or modified; this is publisher-only evidence.
+Existing raw evidence is never read or modified. PIT checks use disposable output.
 """
 import argparse
 from contextlib import closing
 from dataclasses import asdict
-from datetime import date
+from datetime import date, datetime, timezone
 import hashlib
 import json
 from pathlib import Path
@@ -41,7 +41,7 @@ def probe(copy_path, snapshot_date, artifact_sha256):
 
             before_reviews = reviews()
             before_database = tuple(memory.iterdump())
-            result = dict(contract='egx-phase-a-publisher-probe-v1',
+            result = dict(contract='egx-phase-a-publisher-probe-v2',
                           target='MEMORY_BACKUP_AND_DISPOSABLE_RAW_ONLY',
                           requested_snapshot_date=snapshot_date.isoformat(),
                           requested_artifact_sha256=artifact_sha256,
@@ -65,6 +65,38 @@ def probe(copy_path, snapshot_date, artifact_sha256):
                           source_review_count_before=len(before_reviews), source_review_count_after=len(reviews()),
                           source_reviews_unchanged=before_reviews == reviews(),
                           disposable_raw_hashes=states[-1][1])
+            # Bind publisher return values to persisted reference/ingestion rows.
+            result['published_artifacts'] = []
+            for attempt in attempts:
+                if attempt['status'] != 'PUBLISHED_IN_DISPOSABLE_COPY':
+                    continue
+                publication = attempt['publication']
+                rows = memory.execute(
+                    "SELECT r.ingestion_id, r.contract, r.effective_date, d.sha256 "
+                    "FROM reference_artifacts r JOIN data_ingestions d USING (ingestion_id) "
+                    "WHERE r.ingestion_id=?", (publication['ingestion_id'],)).fetchall()
+                bound = len(rows) == 1 and (
+                    rows[0]['contract'] == 'egx-universe-v1'
+                    and rows[0]['effective_date'] == snapshot_date.isoformat()
+                    and rows[0]['sha256'] == publication['universe_sha256'])
+                result['published_artifacts'].append(dict(
+                    rows=[dict(row) for row in rows], exact_binding=bound))
+            result['pit_after_publication'] = dict(status='NOT_EXERCISED')
+            # Existing reviews require source raw bytes, intentionally unavailable
+            # here. Never confuse missing review bytes with absent reviews.
+            if result['published_artifacts'] and not before_reviews:
+                as_of = datetime.now(timezone.utc)
+                pit = dict(as_of=as_of.isoformat(), query_date=snapshot_date.isoformat())
+                try:
+                    row, document, review_ids = references.universe(
+                        market_date=snapshot_date, as_of=as_of)
+                except ValueError as exc:
+                    pit.update(status='REFUSED', reason=str(exc))
+                else:
+                    pit.update(status='AVAILABLE', ingestion_id=row['ingestion_id'],
+                               member_count=len(document.members), review_ids=list(review_ids))
+                result['pit_after_publication'] = pit
+            result['source_reviews_unchanged_after_pit'] = before_reviews == reviews()
             return result
 
 
@@ -76,7 +108,16 @@ def main(argv=None):
     args = parser.parse_args(argv)
     result = probe(args.rehearsal_copy, args.snapshot_date, args.artifact_sha256)
     print(json.dumps(result, sort_keys=True, default=str))
-    return 0 if all(a['status'] == 'PUBLISHED_IN_DISPOSABLE_COPY' for a in result['attempts']) and result['exact_retry'] and result['source_reviews_unchanged'] else 2
+    pit = result['pit_after_publication']
+    publisher_ok = (
+        all(a['status'] == 'PUBLISHED_IN_DISPOSABLE_COPY' for a in result['attempts'])
+        and result['exact_retry'] and result['source_reviews_unchanged']
+        and result['source_reviews_unchanged_after_pit']
+        and all(a['exact_binding'] for a in result['published_artifacts']))
+    pit_ok = (pit['status'] == 'NOT_EXERCISED' or (
+        pit['status'] == 'REFUSED'
+        and pit['reason'] == 'source validation evidence unavailable'))
+    return 0 if publisher_ok and pit_ok else 2
 
 
 if __name__ == '__main__':

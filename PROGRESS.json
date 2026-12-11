@@ -1370,5 +1370,23 @@
     "remaining": "Independent Claude re-review -> trusted scanner_product validation -> commit bridge -> origin sync. Operational closure requires permitted use, authoritative population semantics and explicit effective membership date, retained admission and separate source review.",
     "next_action": "Re-review and validate corrected publisher probe transaction; exercise separate lifecycle when suitable authoritative admission evidence is available.",
     "live_money": false
+  },
+  "phase_a_publisher_pit_binding_checkpoint": {
+    "head": "c0323c11836348a77a9a2f6726df96094a34506d",
+    "acceptance_scope": "Checks 7-9 advanced, not closed: direct persisted artifact binding and real PIT refusal following disposable publication. No separate review created.",
+    "evidence": "/home/egx-agent/er1-autopilot/state/EVIDENCE/EGX_PHASE_A/publisher_probe/06f4ef3216d3f2143457dfecce1f274ede011ad106e0128a154248c9979ce4e9.json",
+    "evidence_sha256": "06f4ef3216d3f2143457dfecce1f274ede011ad106e0128a154248c9979ce4e9",
+    "retained_result": "Two admission-unavailable refusals; PIT explicitly NOT_EXERCISED. Source bytes unchanged. No effective membership date inferred.",
+    "tests": "97 affected tests passed; git diff --check passed. Initial broader command named a nonexistent test file; corrected suite passed.",
+    "test_evidence": "/home/egx-agent/er1-autopilot/state/EVIDENCE/EGX_PHASE_A/publisher_pit_binding_builder.xml",
+    "test_evidence_sha256": "851f0d8e6c48ea8b050cb45b163cea60bcf1c23c39b0b428c8300cc5f515b8eb",
+    "remaining": "Independent Claude review -> trusted scanner_product validation -> commit bridge -> origin sync. Operational closure still requires permitted-use, authoritative population semantics and explicit effective membership date, retained admission and separate source review.",
+    "next_action": "Review and validate this transaction; exercise separate review/PIT success with suitable retained authoritative evidence when available.",
+    "egx_counts": "Historical capture 229 rows (227 C/NOPL, 2 B/CORP); authoritative universe/data-ready/scanned/status counts unverified.",
+    "us_counts": "Universe/data-ready/scanned/candidates unverified; Phase B gated.",
+    "deployment": "Unchanged; production not accessed.",
+    "scheduler": "Unchanged; runtime unverified.",
+    "hard_blocker": null,
+    "live_money": false
   }
 }

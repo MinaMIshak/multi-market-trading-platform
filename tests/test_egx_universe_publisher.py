@@ -632,6 +632,7 @@ def test_publisher_probe_isolated_retry(runtime, tmp_path, admission):
     assert not (tmp_path / 'raw').exists()
     assert result['exact_retry'] is True
     assert result['foreign_keys'] == 1
+    assert result['source_reviews_unchanged_after_pit'] is True
     assert result['source_reviews_unchanged'] is True
     assert result['source_review_count_before'] == result['source_review_count_after'] == 0
     assert result['membership_effective_date'] is None
@@ -641,10 +642,17 @@ def test_publisher_probe_isolated_retry(runtime, tmp_path, admission):
         assert result['attempts'][0]['status'] == 'PUBLISHED_IN_DISPOSABLE_COPY'
         assert result['attempts'][0]['publication']['ingestion_id'] == result['attempts'][1]['publication']['ingestion_id']
         assert len(result['disposable_raw_hashes']) == 1
+        assert len(result['published_artifacts']) == 2
+        assert all(item['exact_binding'] for item in result['published_artifacts'])
+        assert all(len(item['rows']) == 1 for item in result['published_artifacts'])
+        assert result['pit_after_publication']['status'] == 'REFUSED'
+        assert result['pit_after_publication']['reason'] == 'source validation evidence unavailable'
     else:
         assert result['attempts'][0]['status'] == 'REFUSED'
         assert result['database_unchanged'] is True
         assert result['disposable_raw_hashes'] == {}
+        assert result['published_artifacts'] == []
+        assert result['pit_after_publication']['status'] == 'NOT_EXERCISED'
 
 
 def test_publisher_probe_missing_copy_does_not_create_database(tmp_path):
@@ -679,3 +687,26 @@ def test_memory_probe_refuses_disabled_foreign_keys_in_transaction():
         connection.execute('BEGIN')
         with pytest.raises(ValueError, match='foreign-key enforcement'):
             MemoryDatabase(connection)
+
+
+@pytest.mark.parametrize('field,value', [
+    ('ingestion_id', 'nonexistent'), ('universe_sha256', '0' * 64),
+])
+def test_publisher_probe_detects_unbound_success(runtime, monkeypatch, field, value):
+    from dataclasses import replace
+    from tools import egx_phase_a_publisher_probe as module
+
+    database, _, _ = runtime
+    seed_admission(database, retain_observation=True)
+    real_publish = module.publish_egx_universe
+
+    def misreport(**kwargs):
+        return replace(real_publish(**kwargs), **{field: value})
+
+    monkeypatch.setattr(module, 'publish_egx_universe', misreport)
+    result = module.probe(database.path, DAY, ARTIFACT_SHA)
+    assert result['exact_retry'] is True
+    assert all(not item['exact_binding'] for item in result['published_artifacts'])
+    assert module.main(['--rehearsal-copy', str(database.path),
+                        '--snapshot-date', DAY.isoformat(),
+                        '--artifact-sha256', ARTIFACT_SHA]) == 2
