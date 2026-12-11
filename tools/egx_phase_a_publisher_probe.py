@@ -81,10 +81,21 @@ def probe(copy_path, snapshot_date, artifact_sha256):
                     and rows[0]['sha256'] == publication['universe_sha256'])
                 result['published_artifacts'].append(dict(
                     rows=[dict(row) for row in rows], exact_binding=bound))
-            result['pit_after_publication'] = dict(status='NOT_EXERCISED')
-            # Existing reviews require source raw bytes, intentionally unavailable
-            # here. Never confuse missing review bytes with absent reviews.
-            if result['published_artifacts'] and not before_reviews:
+            result['pit_after_publication'] = dict(status='NOT_EXERCISED', reason='no successful publication')
+            # Match the real reader's dated-universe and review-subject scope.
+            # Unrelated reviews need no raw bytes for this query. Relevant reviews
+            # still cannot be checked with this disposable raw store.
+            relevant_reviews = memory.execute(
+                "SELECT review.ingestion_id FROM reference_artifacts review "
+                "JOIN reference_artifacts universe "
+                "ON review.subject_ingestion_id=universe.ingestion_id "
+                "WHERE review.contract='egx-source-review-v1' "
+                "AND universe.contract='egx-universe-v1' AND universe.effective_date=? "
+                "ORDER BY review.ingestion_id", (snapshot_date.isoformat(),)).fetchall()
+            result['pit_relevant_review_ids'] = [row[0] for row in relevant_reviews]
+            if result['published_artifacts'] and relevant_reviews:
+                result['pit_after_publication']['reason'] = 'dated universe has existing reviews; source raw unavailable'
+            if result['published_artifacts'] and not relevant_reviews:
                 as_of = datetime.now(timezone.utc)
                 pit = dict(as_of=as_of.isoformat(), query_date=snapshot_date.isoformat())
                 try:

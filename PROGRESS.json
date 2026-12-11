@@ -1388,5 +1388,21 @@
     "scheduler": "Unchanged; runtime unverified.",
     "hard_blocker": null,
     "live_money": false
+  },
+  "phase_a_publisher_review_scope_checkpoint": {
+    "head": "92e43f597901a12f92e7edc40df70f31b1d9dc16",
+    "acceptance_scope": "Criterion 9 advanced, not closed: unrelated source reviews no longer suppress disposable publisher PIT refusal; relevant reviews explicitly skip because retained raw is unavailable.",
+    "evidence": "/home/egx-agent/er1-autopilot/state/EVIDENCE/EGX_PHASE_A/publisher_review_scope_builder.xml",
+    "evidence_sha256": "2dd22915429e712a6aa3e132edea5d98b3c93707497e987a4c1712d456a77886",
+    "tests": "107 affected tests passed; git diff --check passed. Initial invocation failed because python alias and pytest import path were unavailable; corrected .venv/bin/python -m pytest passed.",
+    "evidence_scope": "Synthetic fixtures only, including related/unrelated review cases, exact retry and source byte preservation. No new authoritative membership evidence.",
+    "remaining": "Independent Claude review -> trusted scanner_product validation -> commit bridge -> origin sync. Operational closure requires permitted-use, authoritative population semantics and explicit effective membership date, retained admission and separate source review.",
+    "next_action": "Review and validate this transaction; advance separate review/PIT lifecycle evidence on an isolated copy when suitable source evidence permits.",
+    "egx_counts": "Historical capture: 229 rows, 227 C/NOPL and 2 B/CORP. Current authoritative universe/data-ready/scanned/status counts unverified.",
+    "us_counts": "Current universe/data-ready/scanned/candidate counts unverified; Phase B gated.",
+    "deployment": "Unchanged; production not accessed.",
+    "scheduler": "Unchanged; runtime unverified.",
+    "hard_blocker": null,
+    "live_money": false
   }
 }

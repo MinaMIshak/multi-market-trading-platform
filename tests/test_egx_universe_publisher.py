@@ -710,3 +710,50 @@ def test_publisher_probe_detects_unbound_success(runtime, monkeypatch, field, va
     assert module.main(['--rehearsal-copy', str(database.path),
                         '--snapshot-date', DAY.isoformat(),
                         '--artifact-sha256', ARTIFACT_SHA]) == 2
+
+
+@pytest.mark.parametrize("related", [False, True])
+def test_publisher_probe_scopes_existing_reviews(runtime, related):
+    """Unrelated reviews do not suppress the real pre-review PIT check."""
+    from contextlib import closing
+    from tools.egx_phase_a_publisher_probe import probe
+
+    database, master, references = runtime
+    seed_admission(database)
+    publication = publish_egx_universe(
+        security_master=master, references=references,
+        snapshot_date=DAY, artifact_sha256=ARTIFACT_SHA,
+    )
+    review = dict(
+        contract="egx-source-review-v1",
+        subject_ingestion_id=publication.ingestion_id if related else str(uuid4()),
+        subject_sha256=publication.universe_sha256,
+        subject_provider=PUBLISHER_PROVIDER,
+        subject_contract="egx-universe-v1",
+        reviewed_at=datetime.now(timezone.utc).isoformat(),
+        reviewer="independent-fixture-reviewer",
+        evidence_uri="fixture://not-authoritative-source-evidence",
+        methodology="Synthetic scope check only; exchange membership not established",
+        approved=True,
+    )
+    retained = references.ingest(
+        provider="fixture-reviewer", payload=canonical_json(review).encode(),
+        source_uri="fixture://separate-review", contract=review["contract"],
+    )
+    with closing(database.connect()) as connection:
+        connection.execute('PRAGMA wal_checkpoint(TRUNCATE)')
+    before = database.path.read_bytes()
+    result = probe(database.path, DAY, ARTIFACT_SHA)
+    assert database.path.read_bytes() == before
+    assert result['exact_retry']
+    assert result['source_review_count_before'] == result['source_review_count_after'] == 1
+    assert result['source_reviews_unchanged_after_pit']
+    if related:
+        assert result['pit_relevant_review_ids'] == [str(retained.ingestion_id)]
+        assert result['pit_after_publication'] == dict(
+            status='NOT_EXERCISED',
+            reason='dated universe has existing reviews; source raw unavailable')
+    else:
+        assert result['pit_relevant_review_ids'] == []
+        assert result['pit_after_publication']['status'] == 'REFUSED'
+        assert result['pit_after_publication']['reason'] == 'source validation evidence unavailable'
