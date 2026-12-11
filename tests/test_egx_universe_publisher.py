@@ -486,7 +486,7 @@ def test_bad_sha_format_fails_before_lookup(
 
 
 @pytest.mark.parametrize("mismatch", ["subject_sha256", "subject_provider", "subject_ingestion_id"])
-def test_published_universe_requires_separate_exact_review(runtime, mismatch):
+def test_published_universe_requires_separate_exact_review(runtime, mismatch, tmp_path):
     """Fixture lifecycle evidence only; this does not approve a real source."""
     database, security_master, references = runtime
     seed_admission(database)
@@ -541,3 +541,34 @@ def test_published_universe_requires_separate_exact_review(runtime, mismatch):
     assert str(valid.ingestion_id) != publication.ingestion_id
     assert len(document.members) == publication.member_count
     assert publication.live_money is False
+
+    # A scheduler retry after independent review must preserve both the review
+    # and its receipt-time boundary, as well as all retained publisher bytes.
+    with database.connect() as con:
+        reviewed_database = tuple(con.iterdump())
+    reviewed_raw = {
+        path.relative_to(tmp_path / "raw"): path.read_bytes()
+        for path in (tmp_path / "raw").rglob("*") if path.is_file()
+    }
+    assert reviewed_raw
+    retried = publish_egx_universe(
+        security_master=security_master,
+        references=references,
+        snapshot_date=DAY,
+        artifact_sha256=ARTIFACT_SHA,
+    )
+    assert retried == publication
+    with database.connect() as con:
+        assert tuple(con.iterdump()) == reviewed_database
+    assert {
+        path.relative_to(tmp_path / "raw"): path.read_bytes()
+        for path in (tmp_path / "raw").rglob("*") if path.is_file()
+    } == reviewed_raw
+    with pytest.raises(ValueError, match="validation evidence unavailable"):
+        references.universe(market_date=DAY, as_of=before_review)
+    retried_row, retried_document, retried_reviews = references.universe(
+        market_date=DAY, as_of=datetime.now(timezone.utc),
+    )
+    assert retried_row["ingestion_id"] == row["ingestion_id"]
+    assert retried_document == document
+    assert retried_reviews == review_ids
