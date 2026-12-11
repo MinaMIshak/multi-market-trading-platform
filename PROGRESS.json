@@ -1404,5 +1404,22 @@
     "scheduler": "Unchanged; runtime unverified.",
     "hard_blocker": null,
     "live_money": false
+  },
+  "phase_a_probe_completion_checkpoint": {
+    "head": "7bc177ee95104be86c53d41f37824a011f03ab24",
+    "acceptance_scope": "Criterion 9 advanced, not closed: skipped PIT no longer exits successfully; explicit disposable execution checks for 7-9 cannot imply authoritative Phase-A closure.",
+    "evidence": "/home/egx-agent/er1-autopilot/state/EVIDENCE/EGX_PHASE_A/publisher_probe/65ba345d9b3c9296f531b5d458620c7e63a85af4a6de4f9fc6eab1f4b4fd35d1.json",
+    "evidence_sha256": "65ba345d9b3c9296f531b5d458620c7e63a85af4a6de4f9fc6eab1f4b4fd35d1",
+    "retained_result": "Admission unavailable on both attempts; PIT NOT_EXERCISED; probe INCOMPLETE_OR_FAILED; source bytes unchanged.",
+    "tests": "91 affected tests passed; git diff --check passed",
+    "test_evidence": "/home/egx-agent/er1-autopilot/state/EVIDENCE/EGX_PHASE_A/publisher_probe_completion_builder.xml",
+    "remaining": "Independent Claude review -> trusted scanner_product validation -> commit bridge -> origin sync. Operational closure requires permitted use, authoritative population semantics, explicit effective membership date, retained admission and separate source review.",
+    "next_action": "Validate this transaction; advance separate review/PIT lifecycle evidence when suitable retained source authority permits.",
+    "egx_counts": "Historical capture 229 rows (227 C/NOPL, 2 B/CORP); current authoritative universe/data-ready/scanned/status counts unverified.",
+    "us_counts": "Current universe/data-ready/scanned/candidate counts unverified; Phase B gated.",
+    "deployment": "Unchanged; production not accessed.",
+    "scheduler": "Unchanged; runtime unverified.",
+    "hard_blocker": null,
+    "live_money": false
   }
 }

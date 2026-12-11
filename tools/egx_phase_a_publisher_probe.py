@@ -108,7 +108,31 @@ def probe(copy_path, snapshot_date, artifact_sha256):
                                member_count=len(document.members), review_ids=list(review_ids))
                 result['pit_after_publication'] = pit
             result['source_reviews_unchanged_after_pit'] = before_reviews == reviews()
+            result.update(assess_probe(result))
             return result
+
+
+def assess_probe(result):
+    """Assess probe execution only; never certify authoritative membership."""
+    published = (len(result['attempts']) == 2 and
+                 all(a['status'] == 'PUBLISHED_IN_DISPOSABLE_COPY'
+                     for a in result['attempts']))
+    bound = (len(result['published_artifacts']) == 2 and
+             all(a['exact_binding'] for a in result['published_artifacts']))
+    pit = result['pit_after_publication']
+    checks = {
+        'publisher_exact_retry': published and bound and result['exact_retry'],
+        'publisher_created_no_review': (
+            published and result['source_reviews_unchanged']
+            and result['source_reviews_unchanged_after_pit']),
+        'pit_refused_without_review': (
+            published and bound and pit['status'] == 'REFUSED'
+            and pit.get('reason') == 'source validation evidence unavailable'),
+        'foreign_keys_enforced': result['foreign_keys'] == 1,
+    }
+    return dict(probe_status='PASS' if all(checks.values()) else 'INCOMPLETE_OR_FAILED',
+                probe_checks=checks, acceptance_scope='DISPOSABLE_PROBE_ONLY',
+                authoritative_phase_a_closed=False)
 
 
 def main(argv=None):
@@ -119,16 +143,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     result = probe(args.rehearsal_copy, args.snapshot_date, args.artifact_sha256)
     print(json.dumps(result, sort_keys=True, default=str))
-    pit = result['pit_after_publication']
-    publisher_ok = (
-        all(a['status'] == 'PUBLISHED_IN_DISPOSABLE_COPY' for a in result['attempts'])
-        and result['exact_retry'] and result['source_reviews_unchanged']
-        and result['source_reviews_unchanged_after_pit']
-        and all(a['exact_binding'] for a in result['published_artifacts']))
-    pit_ok = (pit['status'] == 'NOT_EXERCISED' or (
-        pit['status'] == 'REFUSED'
-        and pit['reason'] == 'source validation evidence unavailable'))
-    return 0 if publisher_ok and pit_ok else 2
+    return 0 if result['probe_status'] == 'PASS' else 2
+
 
 
 if __name__ == '__main__':

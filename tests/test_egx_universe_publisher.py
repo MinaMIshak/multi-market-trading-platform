@@ -638,6 +638,9 @@ def test_publisher_probe_isolated_retry(runtime, tmp_path, admission):
     assert result['membership_effective_date'] is None
     assert result['independent_review_exercised'] is False
     assert result['live_money'] is False
+    assert result['authoritative_phase_a_closed'] is False
+    assert result['acceptance_scope'] == 'DISPOSABLE_PROBE_ONLY'
+    assert result['probe_status'] == ('PASS' if admission == 'observed' else 'INCOMPLETE_OR_FAILED')
     if admission == 'observed':
         assert result['attempts'][0]['status'] == 'PUBLISHED_IN_DISPOSABLE_COPY'
         assert result['attempts'][0]['publication']['ingestion_id'] == result['attempts'][1]['publication']['ingestion_id']
@@ -748,6 +751,8 @@ def test_publisher_probe_scopes_existing_reviews(runtime, related):
     assert result['exact_retry']
     assert result['source_review_count_before'] == result['source_review_count_after'] == 1
     assert result['source_reviews_unchanged_after_pit']
+    assert result['probe_status'] == ('INCOMPLETE_OR_FAILED' if related else 'PASS')
+    assert result['probe_checks']['pit_refused_without_review'] is (not related)
     if related:
         assert result['pit_relevant_review_ids'] == [str(retained.ingestion_id)]
         assert result['pit_after_publication'] == dict(
@@ -757,3 +762,30 @@ def test_publisher_probe_scopes_existing_reviews(runtime, related):
         assert result['pit_relevant_review_ids'] == []
         assert result['pit_after_publication']['status'] == 'REFUSED'
         assert result['pit_after_publication']['reason'] == 'source validation evidence unavailable'
+
+
+@pytest.mark.parametrize('pit_status,reason,expected', [
+    ('REFUSED', 'source validation evidence unavailable', 0),
+    ('NOT_EXERCISED', 'existing reviews; source raw unavailable', 2),
+    ('REFUSED', 'reference integrity failure', 2),
+    ('AVAILABLE', None, 2),
+])
+def test_publisher_probe_cli_requires_exercised_pit_refusal(
+        runtime, monkeypatch, capsys, pit_status, reason, expected):
+    from tools import egx_phase_a_publisher_probe as module
+    import json
+
+    database, _, _ = runtime
+    seed_admission(database, retain_observation=True)
+    result = module.probe(database.path, DAY, ARTIFACT_SHA)
+    result['pit_after_publication'] = dict(status=pit_status, reason=reason)
+    result.update(module.assess_probe(result))
+    monkeypatch.setattr(module, 'probe', lambda *args: result)
+    assert module.main(['--rehearsal-copy', str(database.path),
+                        '--snapshot-date', DAY.isoformat(),
+                        '--artifact-sha256', ARTIFACT_SHA]) == expected
+    emitted = json.loads(capsys.readouterr().out)
+    assert emitted['probe_checks']['publisher_exact_retry'] is True
+    assert emitted['probe_checks']['publisher_created_no_review'] is True
+    assert emitted['probe_checks']['pit_refused_without_review'] is (expected == 0)
+    assert emitted['authoritative_phase_a_closed'] is False
