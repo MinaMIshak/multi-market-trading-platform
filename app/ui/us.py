@@ -4,16 +4,67 @@ Renders the recorded US ranking report only, with the shared dashboard
 components. US evidence is never merged with EGX evidence. LIVE MONEY DISABLED.
 """
 import json
+import re
 from collections import Counter
+from datetime import datetime
 from html import escape
 from pathlib import Path
 
 from app.runtime_state import resolved_path
 from app.ui.dashboard import (details, render_candidate_table, render_cards, render_insights, render_legend,
                               render_no_trade, render_session_context)
+from app.us.universe_store import RESULT_SCHEMA as RETENTION_SCHEMA
+from app.us.universe_store import STORE_REASONS
 
 SCHEMA = "us-ranking-report-v1"
 MAX_BYTES = 16 * 1024 * 1024
+_SHA256 = re.compile(r"[0-9a-f]{64}")
+# The retention outcome belongs to the run that wrote the report, never to "now".
+RETENTION_SCOPE = "REPORTED_BY_LAST_US_RUN"
+NEW_LISTING_JOB = "NOT_SCHEDULED"
+
+
+def _aware_iso(value):
+    if type(value) is not str:
+        return False
+    try:
+        parsed = datetime.fromisoformat(value)
+    except ValueError:
+        return False
+    return parsed.tzinfo is not None and parsed.utcoffset() is not None
+
+
+def retention_status(report):
+    """Read-only projection of the run's ``universe_retention`` field (us-universe-retention-v1).
+
+    NOT_REPORTED when the report predates retention reporting; INVALID for any
+    shape the producer cannot emit (never repaired or guessed). The outcome is
+    labelled with the report's own generation time; it is not current state.
+    """
+    base = {"scope": RETENTION_SCOPE, "reported_at": report.get("generated_at"),
+            "new_listing_job": NEW_LISTING_JOB}
+    if "universe_retention" not in report:
+        return {"status": "NOT_REPORTED", **base}
+    raw = report["universe_retention"]
+    invalid = {"status": "INVALID", **base}
+    if type(raw) is not dict or raw.get("schema_version") != RETENTION_SCHEMA:
+        return invalid
+    status = raw.get("status")
+    if status == "NOT_CONFIGURED" and set(raw) == {"schema_version", "status"}:
+        return {"status": status, **base}
+    if status == "REFUSED" and set(raw) == {"schema_version", "status", "reason", "detail"}:
+        if raw["reason"] not in STORE_REASONS or (raw["detail"] is not None and type(raw["detail"]) is not str):
+            return invalid
+        return {"status": status, "reason": raw["reason"], **base}
+    if status in ("RETAINED", "ALREADY_RETAINED") and set(raw) == {
+            "schema_version", "status", "identity", "observed_at", "retained_count"}:
+        identity, count = raw["identity"], raw["retained_count"]
+        if (type(identity) is not str or _SHA256.fullmatch(identity) is None or not _aware_iso(raw["observed_at"])
+                or type(count) is not int or count < 1):
+            return invalid
+        return {"status": status, "identity": identity, "observed_at": raw["observed_at"],
+                "retained_count": count, **base}
+    return invalid
 
 
 def load_us_ranking():
@@ -42,7 +93,18 @@ def summary(report):
             "licensing": report["licensing"], "symbols_ranked": report["symbols_ranked"], "counts": report["counts"],
             "acquisition": report.get("acquisition"), "freshness": report.get("freshness"),
             "sessions": (report.get("sessions") or {}).get("status"),
-            "cross_check": (report.get("cross_check") or {}).get("counts"), "performance": report.get("performance")}
+            "cross_check": (report.get("cross_check") or {}).get("counts"), "performance": report.get("performance"),
+            "universe_retention": retention_status(report)}
+
+
+def _retention_text(retention):
+    text = f'{retention["status"]} (reported {retention["reported_at"]})'
+    if "reason" in retention:
+        text += f' · reason {retention["reason"]}'
+    if "identity" in retention:
+        text += (f' · {retention["retained_count"]} retained · latest {retention["identity"][:12]} observed '
+                 f'{retention["observed_at"]}')
+    return text + f' · new-listing job {retention["new_listing_job"]}'
 
 
 def coverage(report):
@@ -60,6 +122,7 @@ def _evidence(report):
     rows = [("Universe rule", universe.get("rule")), ("Universe size / eligible",
                                                       f'{universe.get("size")} / {universe.get("eligible")}'),
             ("Liquidity floor (30-day avg $ volume)", universe.get("floor_avg_dollar_volume_30d")),
+            ("Universe history retention (new-listing baseline)", _retention_text(retention_status(report))),
             ("Acquisition", ", ".join(f"{k} {v}" for k, v in (report.get("acquisition") or {}).items())),
             ("Session verification", f'{sessions.get("status")} · expected {sessions.get("expected_session")} · '
                                      f'conflicts {len(sessions.get("conflicts") or {})}'),

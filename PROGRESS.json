@@ -54,7 +54,7 @@
     }
   },
   "us": {
-    "phase_b_new_listing": "Implementation chain pure builder -> retained baseline -> retained admissions -> universe retention store -> us_run opt-in retention + read-only selection job exists; no store provisioned, not scheduled, no retained history yet, so no new-listing population has been produced.",
+    "phase_b_new_listing": "Implementation chain pure builder -> retained baseline -> retained admissions -> universe retention store -> us_run opt-in retention + read-only selection job exists. tools/us_nightly.sh now provisions $STATE/us-universe-history (umask 022) and passes --universe-store to us_run (repository change, pending review/host validation and release; not yet observed running on the host). The new-listing job remains unscheduled; no retained history observed yet, so no new-listing population has been produced.",
     "configured_universe": null,
     "data_ready": null,
     "eligible": null,
@@ -1262,6 +1262,19 @@
       ],
       "tests": "Written by file-only Claude paced executor; NOT run. Host validation required, and the trusted profile must collect tests/test_us_new_listing_job.py (it imports helpers from tests/test_us_new_listing_retained.py and tests/test_us_pipeline.py).",
       "remaining": "Provision a store directory (Phase C) and pass --universe-store from tools/us_nightly.sh; schedule the new-listing job after us_run once >= 28 days of retained history exist (until then it truthfully refuses NO_BASELINE_IN_WINDOW); expose its result in SYSTEM."
+    },
+    "us_universe_retention_activation": {
+      "status": "IMPLEMENTED_PENDING_HOST_VALIDATION",
+      "summary": "Phase B/C/D slice: starts accumulating the retained US universe history the new-listing baseline window (28-60 days) needs. (1) tools/us_nightly.sh: USUNIVERSE=${EGX_US_UNIVERSE_STORE:-$STATE/us-universe-history}; an absolute path is created with (umask 022 && mkdir -p) (failure logged UNIVERSE_STORE_UNAVAILABLE, never fatal) and passed as --universe-store to the existing us_run step; an existing directory is never chmod-ed or replaced (a symlinked or group/world-writable one is refused by the unchanged store as DIRECTORY_UNSAFE and reported in us-ranking.json); a non-absolute override is not passed (logged UNIVERSE_STORE_NOT_ABSOLUTE) because us_run would reject it and skip ranking. The new-listing job is still NOT scheduled (its result labels scheduled=false stay true). (2) app/ui/us.py: retention_status(report) read-only projection of the run's universe_retention (us-universe-retention-v1) into the US summary used by SYSTEM ('us' table) and a US evidence row: NOT_CONFIGURED / RETAINED / ALREADY_RETAINED (identity, observed_at, retained_count) / REFUSED (reason in STORE_REASONS) / NOT_REPORTED for older reports / INVALID for any other shape (never repaired); always labelled scope REPORTED_BY_LAST_US_RUN with reported_at = report generated_at (historical run outcome, not current state) and new_listing_job NOT_SCHEDULED. No change to us_run, the store, the job, ranking, routes or cron/systemd.",
+      "files": [
+        "tools/us_nightly.sh",
+        "app/ui/us.py",
+        "tests/test_us_universe_retention_activation.py",
+        "PROGRESS.json"
+      ],
+      "tests": "Written by file-only Claude paced executor; NOT run. tests/test_us_universe_retention_activation.py executes the real tools/us_nightly.sh under /bin/sh with a recording stand-in interpreter (requires flock on the host, as the cron chain already does) and imports helpers from tests/test_us_new_listing_retained.py and tests/test_us_pipeline.py; the trusted profile must collect it.",
+      "host_evidence": "PENDING. Retention only begins once a validated release containing this script is deployed by the authorized mechanism and the 06:15 Africa/Cairo US chain runs; the first retained record and SYSTEM status must then be observed. New-listing admissions cannot be built until >= 28 days of retained history exist.",
+      "live_money": false
     }
   },
   "phase_a_execution_checkpoint": {
