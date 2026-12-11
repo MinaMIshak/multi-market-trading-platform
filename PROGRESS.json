@@ -1437,5 +1437,22 @@
     "scheduler": "Unchanged; current runtime unverified.",
     "hard_blocker": null,
     "live_money": false
+  },
+  "phase_a_source_authority_packet_checkpoint": {
+    "parent_head": "12286e9539e0179db088688db7bcb5e95c01904e",
+    "acceptance_scope": "Criterion 12 advanced, not closed: executable fail-closed qualifier for the externally supplied source-authority packet (step 1 of the PHASE_A_EXTERNAL_HANDOFF resume_sequence). No packet supplied; no authority, effective date, admission or review created.",
+    "change": "tools/egx_source_authority_packet.py qualifies an operator-supplied packet against hashed retained documents and one structurally qualified market-watch capture. Verbatim-quote presence is enforced per section anchor, per permitted-use scope, per symbolType/marketCode definition, and for a date_text that must sit inside the effective-date quote; ISO date must equal date_text unless flagged REQUIRES_REVIEW_INTERPRETATION. The declared ISIN population is asserted only for the capture's Cairo market date (population_as_of); an earlier claimed effective date is recorded as a claim with [claimed, capture) reported POPULATION_NOT_EVIDENCED, never backdated. Refuses builder-accepted terms, missing use scopes, undefined observed symbolType/marketCode, observation-clock date kinds, inexact, post-capture or quote-contradicting dates, unknown keys, duplicate/symlinked/unsafe-named documents and unmanifested content.",
+    "enforcement_limits": "Quote presence only: whether a quote supports the attached definition, inclusion boolean, use scope or interpreted date, and the self-declared supplied_by/supplied_by_role/builder_accepted_terms values, are unverified here and deferred to independent review (reported in self_declared_unverified_fields and claim_binding).",
+    "review_correction": "Addresses CLAUDE_COMMIT_REVIEW REJECT: backdating blocker, date-to-quote binding, per-claim quotes, self-declared flags, and requested regression tests.",
+    "implementation_status": "IMPLEMENTED_SYNTHETIC_REGRESSION_ADDED",
+    "tests": "tests/test_egx_source_authority_packet.py updated with backdating-scope, date/quote mismatch, review-interpretation, undefined marketCode, duplicate/symlinked/unsafe-name document, covers/definition quote and exclusions-shape regressions. Builder was file-only and did not run tests; trusted scanner_product validation pending.",
+    "remaining": "Independent Claude review -> trusted scanner_product validation -> commit bridge -> origin sync. Operational closure still requires an actual operator-supplied packet, then isolated publisher run, separate independent review and temporal PIT probe.",
+    "next_action": "When a source-authority packet is supplied, run the qualifier against it and the bound retained capture, then execute the existing publisher and review/PIT probes on an isolated copy.",
+    "egx_counts": "Historical capture 229 rows (227 C/NOPL, 2 B/CORP); current authoritative universe/data-ready/scanned/status counts unverified.",
+    "us_counts": "Current universe/data-ready/scanned/candidate counts unverified; Phase B gated.",
+    "deployment": "Unchanged; production not accessed.",
+    "scheduler": "Unchanged; current runtime unverified.",
+    "hard_blocker": null,
+    "live_money": false
   }
 }
