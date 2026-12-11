@@ -82,3 +82,36 @@ def test_incomplete_capture_remains_in_inventory(tmp_path, capsys, kind):
     assert report['comparisons'] == []
     assert main([str(tmp_path)]) == 2
     assert json.loads(capsys.readouterr().out) == report
+
+
+@pytest.mark.parametrize('kind', ['root_capture', 'day_capture', 'nested_capture',
+                                  'empty_day', 'empty_day_link', 'dangling_day_link'])
+def test_unexpected_layout_is_visible_and_never_qualified(tmp_path, kind):
+    root = tmp_path / 'evidence'
+    capture(root, 'good', '2026-12-09T12:00:00+00:00')
+    if kind == 'root_capture':
+        fixture(root)
+    elif kind == 'day_capture':
+        misplaced = root / 'misplaced'
+        misplaced.mkdir()
+        fixture(misplaced)
+    elif kind == 'nested_capture':
+        misplaced = root / 'good' / 'capture' / 'nested'
+        misplaced.mkdir()
+        fixture(misplaced)
+    elif kind == 'empty_day':
+        (root / 'empty').mkdir()
+    else:
+        target = tmp_path / 'outside'
+        if kind == 'empty_day_link':
+            target.mkdir()
+        (root / 'linked').symlink_to(target, target_is_directory=True)
+    before = {p: p.read_bytes() for p in root.rglob('*') if p.is_file()}
+    report = audit(root)
+    assert report == audit(root)
+    assert report['status'] == 'PARTIAL_REFUSAL'
+    assert report['layout_refusals'] or report['refused_captures']
+    assert report['qualified_count'] == (0 if kind == 'nested_capture' else 1)
+    assert report['admission'] == 'EVIDENCE_BLOCKED'
+    assert report['membership_effective_date'] is None
+    assert before == {p: p.read_bytes() for p in root.rglob('*') if p.is_file()}

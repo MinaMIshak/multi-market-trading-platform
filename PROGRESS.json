@@ -1311,6 +1311,22 @@
       "remaining": "Independent Claude review, trusted scanner_product validation, commit bridge and origin sync; permitted use, authoritative population semantics and explicit effective membership date remain unproven",
       "next_action": "Submit combined pending transaction through independent Claude review and trusted host validation; continue Phase-A publisher/PIT evidence qualification.",
       "live_money": false
+    },
+    "layout_inventory": {
+      "status": "BUILDER_PASS_PENDING_INDEPENDENT_REVIEW",
+      "acceptance_criterion": 12,
+      "change": "Explicit root/day/capture boundaries refuse misplaced captures, nested directories, and empty or dangling day links without traversing links.",
+      "evidence": "/home/egx-agent/er1-autopilot/state/EVIDENCE/EGX_PHASE_A/market_watch_audit/47c0f555ee376ecaeb33eca56de24c4b7d9013c58d0ad926384101cb4628b54a.json",
+      "sha256": "47c0f555ee376ecaeb33eca56de24c4b7d9013c58d0ad926384101cb4628b54a",
+      "captures": 53,
+      "qualified": 53,
+      "comparisons": 52,
+      "refusals": 0,
+      "tests": "155 affected tests passed; git diff --check passed",
+      "test_evidence": "/home/egx-agent/er1-autopilot/state/EVIDENCE/EGX_PHASE_A/layout_inventory_affected.xml",
+      "remaining": "Independent Claude review -> trusted scanner_product validation -> commit bridge -> origin sync. Criterion 12 still requires permitted-use, authoritative population/instrument-code semantics and explicit effective membership date.",
+      "next_action": "Validate this transaction; advance publisher/review/PIT retained-input refusal evidence for checks 7-11 while authoritative source evidence remains outstanding.",
+      "live_money": false
     }
   }
 }
