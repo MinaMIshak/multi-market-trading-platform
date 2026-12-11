@@ -4,6 +4,7 @@ import json
 from datetime import (
     date,
     datetime,
+    timedelta,
     timezone,
 )
 from uuid import uuid4
@@ -595,10 +596,13 @@ def test_published_universe_requires_separate_exact_review(runtime, mismatch, tm
             '--before-review-as-of', before_review.isoformat(),
             '--expected-universe-id', identity,
         ]) == exit_code
-    for clock, identity in [(datetime.now(timezone.utc), publication.ingestion_id),
+    # One fixed after-review clock; the post-review "before" clock is a fixed
+    # offset so both clocks can never coincide (which would raise instead).
+    failure_as_of = datetime.now(timezone.utc)
+    for clock, identity in [(failure_as_of - timedelta(microseconds=1), publication.ingestion_id),
                             (before_review, str(uuid4())),
                             (datetime(2020, 1, 1, tzinfo=timezone.utc), publication.ingestion_id)]:
-        failed = probe(database.path, tmp_path / "raw", DAY, datetime.now(timezone.utc),
+        failed = probe(database.path, tmp_path / "raw", DAY, failure_as_of,
                        before_review_as_of=clock, expected_universe_id=identity)
         assert failed['lifecycle_status'] == 'INCOMPLETE_OR_FAILED'
     assert reviewed_raw == {
@@ -826,4 +830,19 @@ def test_temporal_probe_rejects_invalid_request_before_open(tmp_path, before, af
     with pytest.raises(ValueError, match='ordered aware'):
         probe(tmp_path / 'missing.db', tmp_path / 'raw', DAY, after,
               before_review_as_of=before, expected_universe_id=identity)
+    assert not (tmp_path / 'missing.db').exists()
+
+
+@pytest.mark.parametrize('extra', [
+    ['--before-review-as-of', '2026-01-01T00:00:00+00:00'],
+    ['--expected-universe-id', 'id'],
+])
+def test_temporal_probe_cli_requires_paired_flags(tmp_path, capsys, extra):
+    from tools.egx_phase_a_pit_probe import main as pit_main
+    with pytest.raises(SystemExit) as exited:
+        pit_main(['--rehearsal-copy', str(tmp_path / 'missing.db'),
+                  '--raw-root', str(tmp_path / 'raw'), '--query-date', DAY.isoformat(),
+                  '--as-of', '2026-01-02T00:00:00+00:00', *extra])
+    assert exited.value.code == 2
+    assert 'required together' in capsys.readouterr().err
     assert not (tmp_path / 'missing.db').exists()
