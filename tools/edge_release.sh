@@ -1,10 +1,11 @@
 #!/bin/sh
 # Create an immutable EDGE release and point $ROOT/current at it (LIVE_MONEY=DISABLED).
-# Run as egx-agent from the work checkout:  sh tools/edge_release.sh [REVISION]
+# Run as egx-agent:  sh tools/edge_release.sh [REVISION]   (works from the work checkout or from a release)
+# Weekly cron (Sun 09:00) runs it from edge-releases/current to deploy the latest tested revision.
 # Default revision: origin/agent/er1c-free-acquisition. Rollback: run again with the older revision.
 # The release is a clean `git archive` (no local edits), tested before the switch, then made read-only.
 set -eu
-cd "$(dirname "$0")/.."
+cd "${EGX_WORK_REPO:-/home/egx-agent/work/egx-trading-platform-us}"
 ROOT=${EGX_EDGE_RELEASES:-/home/egx-agent/edge-releases}
 PY=${EGX_PYTHON:-/home/egx-agent/work/egx-trading-platform-us/.venv/bin/python}
 BRANCH=agent/er1c-free-acquisition
@@ -25,6 +26,10 @@ if [ ! -d "$DIR" ]; then
   fi
   chmod -R a-w "$TMP"
   mv "$TMP" "$DIR"
+fi
+if [ "$(readlink "$ROOT/current" 2>/dev/null)" = "$DIR" ]; then
+  echo "current already $REV"
+  exit 0
 fi
 ln -sfn "$DIR" "$ROOT/current.tmp"
 mv -T "$ROOT/current.tmp" "$ROOT/current"

@@ -70,7 +70,16 @@ Crontab (egx-agent, Cairo time):
 30 10 * * 0-4 sh /home/egx-agent/edge-releases/current/tools/edge_shadow.sh >/dev/null 2>&1 # EGX_EDGE_SHADOW
 0 13 * * 0-4 sh /home/egx-agent/edge-releases/current/tools/edge_shadow.sh >/dev/null 2>&1 # EGX_EDGE_SHADOW_RETRY
 0 14 * * 0-4 sh /home/egx-agent/edge-releases/current/tools/edge_health.sh >/dev/null 2>&1 # EGX_EDGE_HEALTH
+0 9 * * 0 sh /home/egx-agent/edge-releases/current/tools/edge_release.sh >> /home/egx-agent/er1-autopilot/state/edge-shadow/release.log 2>&1 # EGX_EDGE_RELEASE
 ```
+
+Weekly improvement loop: a scheduled Claude session every Saturday reads the
+`edge-shadow-ledger` branch and CI, fixes problems and pushes to
+`agent/er1c-free-acquisition`; the Sunday 09:00 cron deploys the latest revision
+only if the edge tests pass inside the release. `RULE_FILES` in
+`app/edge/shadow.py` are hashed into every ledger record: if the decision rules
+change, the shadow refuses to append (health FAIL) until a new version with its
+own ledger is registered, so routine improvements cannot alter the test.
 
 ## Pre-registered arms (EDGE-BT-v1)
 

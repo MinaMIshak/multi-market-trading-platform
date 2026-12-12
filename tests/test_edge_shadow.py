@@ -71,6 +71,21 @@ class ShadowTests(unittest.TestCase):
             else:
                 self.assertEqual(rec["arms"]["TOPK_R"], rec["arms"]["TOPK"])
 
+    def test_changed_decision_rules_stop_the_ledger(self):
+        added, _ = shadow.run_daily(_cut(self.universe, self.sessions[201]), [], now="2000-01-01T00:00:00Z",
+                                    rules="a" * 64)
+        self.assertEqual(json.loads(added[0])["rules_sha"], "a" * 64)
+        with self.assertRaises(shadow.RulesChanged):
+            shadow.run_daily(_cut(self.universe, self.sessions[203]), added, now="2000-01-01T00:00:00Z",
+                             rules="b" * 64)
+        same, _ = shadow.run_daily(_cut(self.universe, self.sessions[203]), added, now="2000-01-01T00:00:00Z",
+                                   rules="a" * 64)
+        self.assertEqual(len(same), 2)
+
+    def test_rules_sha_covers_the_rule_files(self):
+        self.assertEqual(len(shadow.rules_sha()), 64)
+        self.assertIn("app/strategies/egx_ranking.py", shadow.RULE_FILES)
+
 
 if __name__ == "__main__":
     unittest.main()

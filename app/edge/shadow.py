@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import json
 from datetime import datetime, timezone
+from pathlib import Path
 
 from app.edge import backtest as bt
 
@@ -23,6 +24,20 @@ FORWARD_START = "2026-12-10"  # first session after the EDGE-BT-v1 data (last 20
 ARMS = ("TOPK_R", "TOPK")
 ENTRY_DEADLINE_UTC = "12:00"  # 14:00 Cairo, before the EGX close
 GENESIS = "0" * 64
+# Files whose content defines the decisions under test. Any change needs a new VERSION and a new ledger.
+RULE_FILES = ("app/edge/backtest.py", "app/strategies/egx_ranking.py", "app/paper/system_candidates.py")
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class RulesChanged(RuntimeError):
+    pass
+
+
+def rules_sha(root=ROOT):
+    digest = hashlib.sha256()
+    for name in RULE_FILES:
+        digest.update(name.encode() + b"\0" + (root / name).read_bytes())
+    return digest.hexdigest()
 
 
 def _hash(payload, prev):
@@ -42,8 +57,12 @@ def read_ledger(lines):
     return records
 
 
-def new_records(ledger, prepared, sessions, regimes, *, now, revision):
+def new_records(ledger, prepared, sessions, regimes, *, now, revision, rules):
     """Ledger lines (str) for every forward session not yet recorded."""
+    pinned = next((r["rules_sha"] for r in reversed(ledger) if r.get("rules_sha")), None)
+    if pinned and pinned != rules:
+        raise RulesChanged(f"decision rules changed under {VERSION} (ledger {pinned[:12]}, code {rules[:12]}); "
+                           "register a new version with its own ledger instead")
     done = {r["session"] for r in ledger}
     prev = ledger[-1]["hash"] if ledger else GENESIS
     out = []
@@ -54,6 +73,7 @@ def new_records(ledger, prepared, sessions, regimes, *, now, revision):
         regime = regimes[session]
         picks = [{"ticker": c["ticker"], "rank": c["rank"]} for c in topk]
         payload = {"version": VERSION, "session": session, "recorded_at": now, "build_revision": revision,
+                   "rules_sha": rules,
                    "regime_on": regime["on"], "breadth": regime["breadth"],
                    "arms": {"TOPK": picks, "TOPK_R": picks if regime["on"] is True else []}}
         rec_hash = _hash(payload, prev)
@@ -138,7 +158,7 @@ def markdown(rep):
     return "\n".join(lines) + "\n"
 
 
-def run_daily(series_list, ledger_lines, *, revision=None, now=None):
+def run_daily(series_list, ledger_lines, *, revision=None, now=None, rules=None):
     """Returns (new ledger lines, report dict). Pure: the caller does the I/O."""
     now = now or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     ledger = read_ledger(ledger_lines)
@@ -150,7 +170,8 @@ def run_daily(series_list, ledger_lines, *, revision=None, now=None):
     floor = max(10, int(0.30 * len(prepared)))
     sessions = sorted(d for d, n in counts.items() if n >= floor)
     regimes = bt.regime(prepared, sessions)
-    added = new_records(ledger, prepared, sessions, regimes, now=now, revision=revision)
+    added = new_records(ledger, prepared, sessions, regimes, now=now, revision=revision,
+                        rules=rules or rules_sha())
     ledger = ledger + [json.loads(line) for line in added]
     arms = evaluate(ledger, {p.ticker: p for p in prepared}, sessions)
     return added, report(ledger, arms, last_session=sessions[-1] if sessions else None, generated_at=now)

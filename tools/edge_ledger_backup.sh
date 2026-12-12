@@ -15,7 +15,7 @@ if [ ! -d "$BK/.git" ]; then
     git -C "$BK" reset -q --soft FETCH_HEAD  # continue the existing remote history
   fi
 fi
-for f in ledger.jsonl shadow_report.md shadow_report.json status.json health.json; do
+for f in ledger.jsonl shadow_report.md shadow_report.json status.json health.json release.log; do
   [ -f "$OUT/$f" ] && cp "$OUT/$f" "$BK/$f"
 done
 git -C "$BK" add -A
