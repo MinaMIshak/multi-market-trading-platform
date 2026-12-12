@@ -12,6 +12,14 @@ REVISION=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
 mkdir -p "$OUT"
 exec 9>"$STATE/learning.lock"
 flock 9
-EGX_BUILD_REVISION="$REVISION" "$PY" -m app.edge.backtest_run --egx-db "$DB" --egx-data "$DATA" --out "$OUT" \
-  2> "$OUT/run.log"
+for path in "$PY" "$DB" "$DATA"; do
+  [ -e "$path" ] || { echo "missing: $path (set EGX_PYTHON / EGX_OPERATIONAL_DB / EGX_OPERATIONAL_DATA)" >&2; exit 2; }
+done
+echo "running EDGE-BT-v1 at $REVISION; log: $OUT/run.log"
+if ! EGX_BUILD_REVISION="$REVISION" "$PY" -m app.edge.backtest_run --egx-db "$DB" --egx-data "$DATA" \
+    --out "$OUT" 2> "$OUT/run.log"; then
+  echo "FAILED; last log lines:" >&2
+  tail -n 40 "$OUT/run.log" >&2
+  exit 1
+fi
 echo "report: $OUT/edge_backtest.md"
