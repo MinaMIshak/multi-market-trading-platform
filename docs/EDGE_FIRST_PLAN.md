@@ -21,10 +21,38 @@ passes the pre-registered gate below on history and then on forward shadow.
 | Phase | Work | Exit gate | Target date |
 |---|---|---|---|
 | 0 | Freeze evidence/attestation/delivery, US and intraday work (see AGENTS.md "Edge-first rule") | Rule committed | 2026-12-11 (done) |
-| 1 | EDGE-BT-v1 trade-level backtest over all stored EGX history (`app/edge/backtest.py`, `tools/edge_backtest.sh`) | Report produced on the host; each arm PASS/REJECTED | Code 2026-12-11; host run 2026-12-12 |
-| 1b | If no arm passes: one more pre-registered round (EDGE-BT-v2) with at most 3 new hypotheses, written down before the run | Report | by 2026-12-19 |
-| 2 | Daily forward shadow of the passing arm only (existing cron/runtime), one daily report on TODAY | Uninterrupted daily records | start ≤ 2026-12-21 |
+| 1 | EDGE-BT-v1 trade-level backtest over all stored EGX history (`app/edge/backtest.py`, `tools/edge_backtest.sh`) | Report produced on the host; each arm PASS/REJECTED | Done 2026-12-12: TOPK_R and TOPK pass |
+| 1b | (not needed) If no arm passes: one more pre-registered round (EDGE-BT-v2) with at most 3 new hypotheses, written down before the run | Report | by 2026-12-19 |
+| 2 | Daily forward shadow of the passing arm only (existing cron/runtime), one daily report on TODAY | Uninterrupted daily records | first ledger record 2026-12-13 |
 | 3 | Go / No-Go on history + forward combined | Gate below on forward trades too | 8 weeks: ~2027-02-18; 12 weeks: ~2027-03-18 |
+
+## Phase 1 result (host run 2026-12-12, revision 247ab93)
+
+230 symbols, 661 sessions (2024-03-14 → 2026-12-09); equal-weight benchmark +149%.
+
+| Arm | Trades | Exp R | CI90 R | PF | Max DD | Holdout R (n) | Verdict |
+|---|---|---|---|---|---|---|---|
+| V1 | 488 | 0.097 | [0.000, 0.194] | 1.11 | −36% | −0.024 (103) | REJECTED |
+| V1_R | 421 | 0.160 | [0.059, 0.265] | 1.25 | −22% | 0.149 (71) | REJECTED |
+| MR | 631 | −0.007 | [−0.034, 0.021] | 0.97 | −30% | −0.037 (123) | REJECTED |
+| MR_R | 546 | −0.016 | [−0.048, 0.014] | 0.92 | −29% | −0.024 (90) | REJECTED |
+| TOPK | 510 | 0.126 | [0.059, 0.196] | 1.47 | −37% | 0.065 (99) | PASS |
+| TOPK_R | 450 | 0.195 | [0.120, 0.277] | 1.83 | −19% | 0.097 (67) | PASS |
+
+Reading: the EGX-RANK-v1 score carries information; the V1 stop/target plan
+wastes it. The regime gate helps every arm. Mean reversion has no edge here.
+The holdout is weaker than the full period, survivorship is not controlled and
+the period was a strong nominal bull market, so forward results are expected
+below the historical figures. Phase 2 runs TOPK_R, with TOPK as control.
+
+## Phase 2: EDGE-SHADOW-v1
+
+`app/edge/shadow.py`, `tools/edge_shadow.sh`, daily Sun–Thu after the 08:30
+chain. Decisions for session S go into an append-only, hash-chained ledger
+(`$EGX_STATE/edge-shadow/ledger.jsonl`) before the paper entry at the close of
+S+1; decisions recorded after that close are LATE and excluded. Forward start:
+2026-12-10. Phase 3 applies the pass gate to forward trades (at least 40
+closed forward trades before any decision, in addition to the backtest).
 
 ## Pre-registered arms (EDGE-BT-v1)
 
