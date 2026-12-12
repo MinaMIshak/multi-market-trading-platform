@@ -54,6 +54,24 @@ S+1; decisions recorded after that close are LATE and excluded. Forward start:
 2026-12-10. Phase 3 applies the pass gate to forward trades (at least 40
 closed forward trades before any decision, in addition to the backtest).
 
+## Operations (EDGE-SHADOW-v1)
+
+| Concern | Mechanism |
+|---|---|
+| Code cannot change mid-test | `tools/edge_release.sh [REV]`: clean `git archive` of a commit, edge tests run inside it, made read-only, then `edge-releases/current` switches atomically. Cron runs only `current`. Rollback: run it with the older revision. |
+| Ledger loss | `tools/edge_ledger_backup.sh` after every successful run pushes the ledger and reports to the orphan branch `edge-shadow-ledger`; a rebuilt host continues that history. |
+| Silent failure | `status.json` after every run; `tools/edge_health.sh` at 14:00 Sun–Thu (FAIL: no successful run today, failed run, broken ledger chain; WARN: stale session, backup failure). |
+| Visibility | Optional Telegram (free bot): daily entries/open positions after each run, alerts from the health check. Config `~/.config/egx-edge/telegram.env`, mode 600, never in the repo. |
+| Regressions | GitHub Actions `ci.yml`: edge tests and shell syntax on every push; full suite as a second job. |
+
+Crontab (egx-agent, Cairo time):
+
+```
+30 10 * * 0-4 sh /home/egx-agent/edge-releases/current/tools/edge_shadow.sh >/dev/null 2>&1 # EGX_EDGE_SHADOW
+0 13 * * 0-4 sh /home/egx-agent/edge-releases/current/tools/edge_shadow.sh >/dev/null 2>&1 # EGX_EDGE_SHADOW_RETRY
+0 14 * * 0-4 sh /home/egx-agent/edge-releases/current/tools/edge_health.sh >/dev/null 2>&1 # EGX_EDGE_HEALTH
+```
+
 ## Pre-registered arms (EDGE-BT-v1)
 
 Defined exactly in the `app/edge/backtest.py` docstring and frozen before the

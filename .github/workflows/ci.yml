@@ -1,0 +1,47 @@
+name: ci
+
+on:
+  push:
+    branches: [agent/er1c-free-acquisition, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  edge:
+    name: edge (backtest, shadow, ops)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q -p no:cacheprovider tests/test_edge_backtest.py tests/test_edge_shadow.py tests/test_edge_ops.py
+      - run: for f in tools/*.sh; do sh -n "$f"; done
+
+  full:
+    name: full suite
+    runs-on: ubuntu-24.04
+    # Informational until the pre-existing US failure is fixed
+    # (tests/test_us_new_listings.py::test_ambiguous_or_malformed_inputs_fail_closed, frozen US scope).
+    continue-on-error: true
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q -p no:cacheprovider
