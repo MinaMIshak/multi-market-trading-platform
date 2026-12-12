@@ -1,0 +1,29 @@
+{
+ "arms": {
+  "TOPK": {
+   "closed": {
+    "trades": 0
+   },
+   "closed_trades": [],
+   "enter_at_next_close": [],
+   "late_excluded": 0,
+   "open": []
+  },
+  "TOPK_R": {
+   "closed": {
+    "trades": 0
+   },
+   "closed_trades": [],
+   "enter_at_next_close": [],
+   "late_excluded": 0,
+   "open": []
+  }
+ },
+ "forward_start": "2026-12-10",
+ "generated_at": "2026-12-12T10:21:47Z",
+ "last_regime_on": null,
+ "last_session": "2026-12-09",
+ "ledger_records": 0,
+ "live_money": "DISABLED",
+ "version": "EDGE-SHADOW-v1"
+}
