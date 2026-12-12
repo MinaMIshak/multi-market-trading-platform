@@ -271,8 +271,15 @@ def close_trade(p, i, *, kind, slippage, commission):
             "sessions_held": exit_index - e}
 
 
+def v1_plan_valid(record):
+    """The production plan must keep the stop strictly below the entry zone, or risk can be zero."""
+    return Decimal(str(record["stop"])) < Decimal(str(record["entry_zone"][0]))
+
+
 def v1_trade(p, candidate, *, slippage, commission):
     i = candidate["i"]
+    if not v1_plan_valid(candidate["record"]):
+        return None
     later = _decimal_bars(p.bars[i + 1: i + 1 + 12])
     result = simulate(candidate["record"], later, slippage=Decimal(repr(slippage)),
                       commission=Decimal(repr(commission)))
@@ -294,17 +301,20 @@ def run_arm(arm, prepared_by_ticker, decisions, regimes, *, cost_multiple=1):
     """decisions: [(session, candidates)] ascending. Returns admitted closed trades in entry order."""
     slippage, commission = float(SLIPPAGE) * cost_multiple, float(COMMISSION) * cost_multiple
     base, gated = arm.split("_")[0], arm.endswith("_R")
-    proposals = []
+    proposals, invalid = [], 0
     for session, candidates in decisions:
         if gated and regimes.get(session, {}).get("on") is not True:
             continue
         for c in candidates[base]:
             p = prepared_by_ticker[c["ticker"]]
+            if base == "V1" and not v1_plan_valid(c["record"]):
+                invalid += 1
+                continue
             trade = (v1_trade(p, c, slippage=slippage, commission=commission) if base == "V1"
                      else close_trade(p, c["i"], kind=base, slippage=slippage, commission=commission))
             if trade and trade["net_r"] is not None:
                 proposals.append({**trade, "ticker": c["ticker"], "signal_date": session, "rank": c["rank"]})
-    return admit(proposals)
+    return admit(proposals), invalid
 
 
 def admit(proposals):
@@ -408,8 +418,8 @@ def run(series_list, *, progress=None):
     bounds = periods(sessions)
     arms = {}
     for arm in ARMS:
-        trades = run_arm(arm, by_ticker, decisions, regimes)
-        stressed = run_arm(arm, by_ticker, decisions, regimes, cost_multiple=STRESS_COST_MULTIPLE)
+        trades, invalid_plans = run_arm(arm, by_ticker, decisions, regimes)
+        stressed, _ = run_arm(arm, by_ticker, decisions, regimes, cost_multiple=STRESS_COST_MULTIPLE)
         full = metrics(trades, with_ci=True)
         by_period = {name: metrics([t for t in trades if lo <= t["entry_date"] <= hi])
                      for name, (lo, hi) in bounds.items()}
@@ -418,6 +428,7 @@ def run(series_list, *, progress=None):
             by_year.setdefault(t["entry_date"][:4], []).append(t)
         arms[arm] = {"full": full, "periods": by_period, "years": {y: metrics(v) for y, v in sorted(by_year.items())},
                      "stressed_costs": metrics(stressed), "verdict": verdict(full, by_period, metrics(stressed)),
+                     "invalid_plans_skipped": invalid_plans,
                      "exit_reasons": _count(t["reason"] for t in trades),
                      "last_trades": [{k: (round(v, 4) if isinstance(v, float) else v) for k, v in t.items()}
                                      for t in trades[-15:]]}

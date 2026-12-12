@@ -147,6 +147,14 @@ class EndToEndTests(unittest.TestCase):
         self.assertEqual(bt.run(universe), bt.run(universe))
 
 
+class V1PlanTests(unittest.TestCase):
+    def test_plan_with_stop_inside_entry_zone_is_invalid(self):
+        self.assertTrue(bt.v1_plan_valid({"stop": "9.5", "entry_zone": ["10", "10.1"]}))
+        self.assertFalse(bt.v1_plan_valid({"stop": "10", "entry_zone": ["10", "10.1"]}))
+        self.assertIsNone(bt.v1_trade(None, {"i": 0, "record": {"stop": "10.2", "entry_zone": ["10", "10.1"]}},
+                                      slippage=0.0, commission=0.0))
+
+
 class RunCliTests(unittest.TestCase):
     def test_cli_writes_json_and_markdown_reports(self):
         import json
