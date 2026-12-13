@@ -5,7 +5,33 @@
     "trades": 0
    },
    "closed_trades": [],
-   "enter_at_next_close": [],
+   "enter_at_next_close": [
+    {
+     "rank": 87.0,
+     "signal_date": "2026-12-10",
+     "ticker": "CCRS"
+    },
+    {
+     "rank": 82.0,
+     "signal_date": "2026-12-10",
+     "ticker": "SNFC"
+    },
+    {
+     "rank": 76.77,
+     "signal_date": "2026-12-10",
+     "ticker": "MBEG"
+    },
+    {
+     "rank": 75.89,
+     "signal_date": "2026-12-10",
+     "ticker": "SAUD"
+    },
+    {
+     "rank": 66.18,
+     "signal_date": "2026-12-10",
+     "ticker": "AJWA"
+    }
+   ],
    "late_excluded": 0,
    "open": []
   },
@@ -20,10 +46,10 @@
   }
  },
  "forward_start": "2026-12-10",
- "generated_at": "2026-12-12T10:21:47Z",
- "last_regime_on": null,
- "last_session": "2026-12-09",
- "ledger_records": 0,
+ "generated_at": "2026-12-13T08:30:05Z",
+ "last_regime_on": false,
+ "last_session": "2026-12-10",
+ "ledger_records": 1,
  "live_money": "DISABLED",
  "version": "EDGE-SHADOW-v1"
 }
