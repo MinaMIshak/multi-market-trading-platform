@@ -5,35 +5,95 @@
     "trades": 0
    },
    "closed_trades": [],
-   "enter_at_next_close": [
+   "enter_at_next_close": [],
+   "late_excluded": 0,
+   "open": [
     {
+     "entry": 2.56,
+     "entry_date": "2026-12-13",
+     "exit": 2.56,
+     "exit_date": "9999-12-31",
+     "mae_r": 0.0,
+     "mfe_r": 0.0,
+     "net_r": -0.04704022361746144,
+     "net_return": -0.004987523709440667,
+     "planned_exit_after_sessions": 5,
      "rank": 87.0,
+     "reason": "OPEN",
+     "sessions_held": 0,
      "signal_date": "2026-12-10",
+     "stop": 2.2886,
      "ticker": "CCRS"
     },
     {
+     "entry": 12.06,
+     "entry_date": "2026-12-13",
+     "exit": 12.06,
+     "exit_date": "9999-12-31",
+     "mae_r": 0.0,
+     "mfe_r": 0.0,
+     "net_r": -0.10971902320546743,
+     "net_return": -0.004987523709440667,
+     "planned_exit_after_sessions": 5,
      "rank": 82.0,
+     "reason": "OPEN",
+     "sessions_held": 0,
      "signal_date": "2026-12-10",
+     "stop": 11.5118,
      "ticker": "SNFC"
     },
     {
+     "entry": 6.33,
+     "entry_date": "2026-12-13",
+     "exit": 6.33,
+     "exit_date": "9999-12-31",
+     "mae_r": 0.0,
+     "mfe_r": 0.0,
+     "net_r": -0.0322623613963972,
+     "net_return": -0.004987523709440778,
+     "planned_exit_after_sessions": 5,
      "rank": 76.77,
+     "reason": "OPEN",
+     "sessions_held": 0,
      "signal_date": "2026-12-10",
+     "stop": 5.3514,
      "ticker": "MBEG"
     },
     {
+     "entry": 23.6,
+     "entry_date": "2026-12-13",
+     "exit": 23.6,
+     "exit_date": "9999-12-31",
+     "mae_r": 0.0,
+     "mfe_r": 0.0,
+     "net_r": -0.06025147472026311,
+     "net_return": -0.004987523709440667,
+     "planned_exit_after_sessions": 5,
      "rank": 75.89,
+     "reason": "OPEN",
+     "sessions_held": 0,
      "signal_date": "2026-12-10",
+     "stop": 21.6464,
      "ticker": "SAUD"
     },
     {
+     "entry": 315.54,
+     "entry_date": "2026-12-13",
+     "exit": 315.54,
+     "exit_date": "9999-12-31",
+     "mae_r": 0.0,
+     "mfe_r": 0.0,
+     "net_r": -0.04178990988264443,
+     "net_return": -0.004987523709440778,
+     "planned_exit_after_sessions": 5,
      "rank": 66.18,
+     "reason": "OPEN",
+     "sessions_held": 0,
      "signal_date": "2026-12-10",
+     "stop": 277.8811,
      "ticker": "AJWA"
     }
-   ],
-   "late_excluded": 0,
-   "open": []
+   ]
   },
   "TOPK_R": {
    "closed": {
@@ -46,10 +106,10 @@
   }
  },
  "forward_start": "2026-12-10",
- "generated_at": "2026-12-13T11:00:07Z",
+ "generated_at": "2026-12-14T08:30:05Z",
  "last_regime_on": false,
- "last_session": "2026-12-10",
- "ledger_records": 1,
+ "last_session": "2026-12-13",
+ "ledger_records": 2,
  "live_money": "DISABLED",
  "version": "EDGE-SHADOW-v1"
 }
