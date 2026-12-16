@@ -1,9 +1,9 @@
 {
  "backup": "OK",
- "last_run_at": "2026-12-15T08:30:11.754326+00:00",
+ "last_run_at": "2026-12-15T11:00:15.059227+00:00",
  "last_run_result": "OK",
  "last_session": "2026-12-14",
- "last_success_at": "2026-12-15T08:30:11.754326+00:00",
+ "last_success_at": "2026-12-15T11:00:15.059227+00:00",
  "ledger_records": 3,
  "revision": "e61d076e26cd9b2e12b095fb4cd41f291bf2fbc4"
 }
