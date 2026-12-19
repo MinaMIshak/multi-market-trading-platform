@@ -1,6 +1,7 @@
 """EDGE-BT-v1 regression tests. Fixtures are synthetic arithmetic series, not market evidence."""
 import random
 import unittest
+import unittest.mock
 from datetime import date, timedelta
 from types import SimpleNamespace
 
@@ -174,6 +175,54 @@ class RunCliTests(unittest.TestCase):
             report = json.loads((Path(tmp) / "edge_backtest.json").read_text())
             self.assertEqual(report["build_revision"], "abc")
             self.assertTrue((Path(tmp) / "edge_backtest.md").read_text().startswith("# EDGE-BT-v1"))
+            self.assertIn("## Robustness diagnostics (report-only)", (Path(tmp) / "edge_backtest.md").read_text())
+            self.assertIn("TOPK_R", report["diagnostics"]["arms"])
+
+
+class DiagnosticsTests(unittest.TestCase):
+    def test_capture_matches_run_and_leaves_verdicts_unchanged(self):
+        from app.edge import backtest_run
+
+        universe = _universe()
+        plain = bt.run(universe)
+        report, captured = backtest_run.run_with_trades(universe)
+        self.assertEqual(report, plain)  # diagnostics never change the backtest itself
+        self.assertIs(bt.run_arm.__name__, "run_arm")  # the module is restored
+        diag = backtest_run.diagnostics(report, captured["trades"], captured["regimes"])
+        self.assertEqual(set(diag["arms"]), set(bt.ARMS))
+        for arm, d in diag["arms"].items():
+            self.assertEqual(set(d["excess_vs_equal_weight"]), set(report["data"]["periods"]))
+            n = report["arms"][arm]["full"].get("trades", 0)
+            self.assertEqual(d["top_trades"]["trades_without_top"], max(n - 10, 0))
+
+    def test_concentration_top_trades_and_excess_arithmetic(self):
+        from app.edge import backtest_run
+
+        trades = [{"ticker": "AAA", "net_r": 5.0, "net_return": 0.10},
+                  {"ticker": "AAA", "net_r": 1.0, "net_return": 0.02},
+                  {"ticker": "BBB", "net_r": -1.0, "net_return": -0.02},
+                  {"ticker": "CCC", "net_r": 1.0, "net_return": 0.02}]
+        regimes = {"2025-01-01": {"index": 100.0}, "2025-01-02": {"index": 110.0}, "2025-01-05": {"index": 121.0}}
+        report = {"data": {"periods": {"DEVELOPMENT": ("2025-01-02", "2025-01-05")}},
+                  "arms": {"X": {"periods": {"DEVELOPMENT": {"total_return": 0.25}}}}}
+        with unittest.mock.patch.object(backtest_run, "TOP_TRADES", 1), \
+                unittest.mock.patch.object(bt, "metrics", lambda t: {"trades": len(t), "expectancy_r": 1 / 3
+                                                                     if t else None}):
+            d = backtest_run.diagnostics(report, {"X": trades}, regimes)["arms"]["X"]
+        self.assertEqual(d["tickers"]["distinct"], 3)
+        self.assertEqual(d["tickers"]["max_trade_share"], 0.5)
+        self.assertEqual(d["tickers"]["top1_share_of_net_r"], 1.0)  # AAA: 6R of 6R total
+        self.assertEqual(d["top_trades"]["top_share_of_net_r"], round(5 / 6, 4))
+        self.assertEqual(d["top_trades"]["trades_without_top"], 3)
+        period = d["excess_vs_equal_weight"]["DEVELOPMENT"]
+        self.assertEqual(period["benchmark_return"], 0.21)  # from the session before the period start
+        self.assertEqual(period["excess_return"], 0.04)
+
+    def test_share_is_undefined_when_total_r_is_not_positive(self):
+        from app.edge import backtest_run
+
+        self.assertIsNone(backtest_run._share(1.0, 0.0))
+        self.assertIsNone(backtest_run._share(1.0, -2.0))
 
 
 if __name__ == "__main__":
