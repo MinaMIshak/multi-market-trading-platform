@@ -3,6 +3,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from datetime import datetime, timezone
@@ -121,6 +122,51 @@ class LedgerBackupScriptTests(unittest.TestCase):
         self.assertEqual(len(log), 3)
         content = self._git("--git-dir", str(remote), "show", "edge-shadow-ledger:ledger.jsonl")
         self.assertEqual(content, "one\ntwo\nthree\n")
+
+    def _stub_python(self, tmp, report_session):
+        """EGX_PYTHON stand-in: fakes the shadow job (no market data), runs app.edge.ops for real."""
+        stub = tmp / "python"
+        stub.write_text(f"""#!/bin/sh
+if [ "$2" = app.edge.shadow_run ]; then
+  [ "${{FAKE_SHADOW_CODE:-0}}" -eq 0 ] || exit "$FAKE_SHADOW_CODE"
+  printf '{{"last_session": "{report_session}", "ledger_records": 1, "arms": {{}}}}' > "$8/shadow_report.json"
+  printf 'rec\\n' >> "$8/ledger.jsonl"
+  exit 0
+fi
+exec {sys.executable} "$@"
+""")
+        stub.chmod(0o755)
+        return stub
+
+    def _env(self, tmp, remote, stub, **extra):
+        return {**os.environ, "EGX_EDGE_BACKUP_REMOTE": str(remote), "EGX_STATE": str(tmp / "state"),
+                "EGX_PYTHON": str(stub), "PYTHONPATH": str(ROOT), "HOME": str(tmp), **extra}
+
+    def test_shadow_run_pushes_its_own_status_and_health_check_pushes_health(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        remote = tmp / "remote.git"
+        self._git("init", "-q", "--bare", str(remote))
+        stub = self._stub_python(tmp, "2026-12-16")
+        env = self._env(tmp, remote, stub)
+        subprocess.run(["sh", str(ROOT / "tools" / "edge_shadow.sh")], check=True, env=env, capture_output=True)
+        pushed = json.loads(self._git("--git-dir", str(remote), "show", "edge-shadow-ledger:status.json"))
+        local = json.loads((tmp / "state" / "edge-shadow" / "status.json").read_text())
+        self.assertEqual(pushed["last_run_result"], "OK")
+        self.assertEqual(pushed["last_session"], "2026-12-16")
+        self.assertEqual(pushed["last_run_at"][:10], local["last_run_at"][:10])
+        self.assertEqual(local["backup"], "OK")
+
+        failed = self._env(tmp, remote, stub, FAKE_SHADOW_CODE="3")
+        run = subprocess.run(["sh", str(ROOT / "tools" / "edge_shadow.sh")], env=failed, capture_output=True)
+        self.assertEqual(run.returncode, 3)
+        pushed = json.loads(self._git("--git-dir", str(remote), "show", "edge-shadow-ledger:status.json"))
+        self.assertEqual(pushed["last_run_result"], "FAILED exit=3")  # a failure reaches GitHub too
+
+        subprocess.run(["sh", str(ROOT / "tools" / "edge_health.sh")], env=env, capture_output=True)
+        pushed = json.loads(self._git("--git-dir", str(remote), "show", "edge-shadow-ledger:health.json"))
+        local = json.loads((tmp / "state" / "edge-shadow" / "health.json").read_text())
+        self.assertEqual(pushed, local)
 
 
 if __name__ == "__main__":

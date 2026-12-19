@@ -7,6 +7,8 @@ OUT=$1
 WORK=${EGX_WORK_REPO:-/home/egx-agent/work/egx-trading-platform-us}
 BK="$OUT/backup-repo"
 BRANCH=edge-shadow-ledger
+exec 8>"$OUT/backup.lock"  # the shadow run and the health check both push
+flock -w 300 8 || { echo "edge ledger backup lock busy" >&2; exit 75; }
 if [ ! -d "$BK/.git" ]; then
   git init -q "$BK"
   git -C "$BK" checkout -q --orphan "$BRANCH"

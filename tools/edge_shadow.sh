@@ -20,15 +20,15 @@ echo "$(date -u +%FT%TZ) START $REVISION" >> "$OUT/run.log"
 EGX_BUILD_REVISION="$REVISION" "$PY" -m app.edge.shadow_run --egx-db "$DB" --egx-data "$DATA" --state "$OUT" \
   2>> "$OUT/run.log"
 code=$?
-backup=""
-if [ "$code" -eq 0 ]; then
-  sh tools/edge_ledger_backup.sh "$OUT" >> "$OUT/run.log" 2>&1
-  backup="--backup-code $?"
-fi
-# shellcheck disable=SC2086
-"$PY" -m app.edge.ops status --state "$OUT" --code "$code" $backup --revision "$REVISION" >> "$OUT/run.log" 2>&1
+# Write this run's status before the off-site copy, so edge-shadow-ledger carries this run's own result
+# (a failed run included) instead of the previous run's. The backup result is then recorded locally.
+"$PY" -m app.edge.ops status --state "$OUT" --code "$code" --revision "$REVISION" >> "$OUT/run.log" 2>&1
+sh tools/edge_ledger_backup.sh "$OUT" >> "$OUT/run.log" 2>&1
+backup=$?
+"$PY" -m app.edge.ops status --state "$OUT" --code "$code" --backup-code "$backup" --revision "$REVISION" \
+  >> "$OUT/run.log" 2>&1
 "$PY" -m app.edge.ops notify-run --state "$OUT" >> "$OUT/run.log" 2>&1
-echo "$(date -u +%FT%TZ) END exit=$code $backup" >> "$OUT/run.log"
+echo "$(date -u +%FT%TZ) END exit=$code backup=$backup" >> "$OUT/run.log"
 if [ "$code" -ne 0 ]; then
   tail -n 30 "$OUT/run.log" >&2
 fi
