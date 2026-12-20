@@ -1,9 +1,9 @@
 {
- "backup": "OK",
- "last_run_at": "2026-12-17T08:30:11.992389+00:00",
+ "backup": null,
+ "last_run_at": "2026-12-20T08:30:09.897409+00:00",
  "last_run_result": "OK",
- "last_session": "2026-12-16",
- "last_success_at": "2026-12-17T08:30:11.992389+00:00",
- "ledger_records": 5,
- "revision": "e61d076e26cd9b2e12b095fb4cd41f291bf2fbc4"
+ "last_session": "2026-12-17",
+ "last_success_at": "2026-12-20T08:30:09.897409+00:00",
+ "ledger_records": 6,
+ "revision": "406eb4fd0490e968f911e76b21d7bb18038f6249"
 }
