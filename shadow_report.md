@@ -1,6 +1,6 @@
 # EDGE-SHADOW-v1 — EGX forward Paper/Shadow
 
-Last session: 2026-12-17. Forward since 2026-12-10. Regime ON: False. Ledger records: 6. LIVE_MONEY=DISABLED.
+Last session: 2026-12-20. Forward since 2026-12-10. Regime ON: False. Ledger records: 7. LIVE_MONEY=DISABLED.
 
 ## TOPK_R
 
@@ -14,14 +14,14 @@ Open positions:
 
 ## TOPK
 
-Closed trades: 1; expectancy R: -1.1468; PF: 0.0; win rate: 0.0; late excluded: 0.
+Closed trades: 5; expectancy R: -0.386; PF: 0.061; win rate: 0.2; late excluded: 0.
 
 Paper entries at the next session's close:
-- COPR (score 70.0, signal 2026-12-17)
+- TWSA (score 80.0, signal 2026-12-20)
+- ETRS (score 73.76, signal 2026-12-20)
+- SNFC (score 72.65, signal 2026-12-20)
+- ETEL (score 70.35, signal 2026-12-20)
 
 Open positions:
-- SNFC: entry 12.06 on 2026-12-13, last 12.36, net 1.98%, held 4/5, close-stop 11.5118
-- MBEG: entry 6.33 on 2026-12-13, last 5.62, net -11.66%, held 4/5, close-stop 5.3514
-- SAUD: entry 23.6 on 2026-12-13, last 23.39, net -1.38%, held 4/5, close-stop 21.6464
-- AJWA: entry 315.54 on 2026-12-13, last 304.68, net -3.92%, held 4/5, close-stop 277.8811
+- COPR: entry 0.459 on 2026-12-20, last 0.459, net -0.50%, held 0/5, close-stop 0.3776
 
