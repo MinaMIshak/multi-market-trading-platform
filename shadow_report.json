@@ -97,46 +97,93 @@
      "ticker": "AJWA"
     }
    ],
-   "enter_at_next_close": [
-    {
-     "rank": 80.0,
-     "signal_date": "2026-12-20",
-     "ticker": "TWSA"
-    },
-    {
-     "rank": 73.76,
-     "signal_date": "2026-12-20",
-     "ticker": "ETRS"
-    },
-    {
-     "rank": 72.65,
-     "signal_date": "2026-12-20",
-     "ticker": "SNFC"
-    },
-    {
-     "rank": 70.35,
-     "signal_date": "2026-12-20",
-     "ticker": "ETEL"
-    }
-   ],
+   "enter_at_next_close": [],
    "late_excluded": 0,
    "open": [
     {
      "entry": 0.459,
      "entry_date": "2026-12-20",
-     "exit": 0.459,
+     "exit": 0.444,
      "exit_date": "9999-12-31",
      "mae_r": 0.0,
      "mfe_r": 0.0,
-     "net_r": -0.02811388364637344,
-     "net_return": -0.004987523709440667,
+     "net_r": -0.21140565559463484,
+     "net_return": -0.037504271300635494,
      "planned_exit_after_sessions": 5,
      "rank": 70.0,
      "reason": "OPEN",
-     "sessions_held": 0,
+     "sessions_held": 1,
      "signal_date": "2026-12-17",
      "stop": 0.3776,
      "ticker": "COPR"
+    },
+    {
+     "entry": 8.0,
+     "entry_date": "2026-12-21",
+     "exit": 8.0,
+     "exit_date": "9999-12-31",
+     "mae_r": 0.0,
+     "mfe_r": 0.0,
+     "net_r": -0.040923271462078165,
+     "net_return": -0.004987523709440778,
+     "planned_exit_after_sessions": 5,
+     "rank": 80.0,
+     "reason": "OPEN",
+     "sessions_held": 0,
+     "signal_date": "2026-12-20",
+     "stop": 7.025,
+     "ticker": "TWSA"
+    },
+    {
+     "entry": 11.64,
+     "entry_date": "2026-12-21",
+     "exit": 11.64,
+     "exit_date": "9999-12-31",
+     "mae_r": 0.0,
+     "mfe_r": 0.0,
+     "net_r": -0.06276191997609663,
+     "net_return": -0.004987523709440667,
+     "planned_exit_after_sessions": 5,
+     "rank": 73.76,
+     "reason": "OPEN",
+     "sessions_held": 0,
+     "signal_date": "2026-12-20",
+     "stop": 10.715,
+     "ticker": "ETRS"
+    },
+    {
+     "entry": 12.41,
+     "entry_date": "2026-12-21",
+     "exit": 12.41,
+     "exit_date": "9999-12-31",
+     "mae_r": 0.0,
+     "mfe_r": 0.0,
+     "net_r": -0.09243011938967696,
+     "net_return": -0.004987523709440667,
+     "planned_exit_after_sessions": 5,
+     "rank": 72.65,
+     "reason": "OPEN",
+     "sessions_held": 0,
+     "signal_date": "2026-12-20",
+     "stop": 11.7404,
+     "ticker": "SNFC"
+    },
+    {
+     "entry": 145.85,
+     "entry_date": "2026-12-21",
+     "exit": 145.85,
+     "exit_date": "9999-12-31",
+     "mae_r": 0.0,
+     "mfe_r": 0.0,
+     "net_r": -0.07248416129755797,
+     "net_return": -0.004987523709440667,
+     "planned_exit_after_sessions": 5,
+     "rank": 70.35,
+     "reason": "OPEN",
+     "sessions_held": 0,
+     "signal_date": "2026-12-20",
+     "stop": 135.8143,
+     "ticker": "ETEL"
     }
    ]
   },
@@ -151,10 +198,10 @@
   }
  },
  "forward_start": "2026-12-10",
- "generated_at": "2026-12-21T11:00:06Z",
+ "generated_at": "2026-12-22T08:30:05Z",
  "last_regime_on": false,
- "last_session": "2026-12-20",
- "ledger_records": 7,
+ "last_session": "2026-12-21",
+ "ledger_records": 8,
  "live_money": "DISABLED",
  "version": "EDGE-SHADOW-v1"
 }
