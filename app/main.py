@@ -24,6 +24,7 @@ from app.ui.macro import load_macro
 from app.ui.us import load_us_ranking
 from app.ui.experiment import load_experiment
 from app.ui.learning import load_learning
+from app.ui.edge_shadow import load_edge_shadow
 from app.ui.ranking import load_ranking
 from app.egx_scan_history import load_scan_history
 from app.scheduler_heartbeat import load_heartbeat
@@ -72,7 +73,8 @@ def product(market: str = 'ALL', section: str = 'TODAY') -> dict:
                              experiment=(load_experiment() if market != 'US' and section in (
                                  'TODAY', 'SWING', 'LIVE', 'PERFORMANCE') else None),
                              learning=(load_learning() if section in ('TODAY', 'PERFORMANCE', 'RESEARCH')
-                                       else None))
+                                       else None),
+                             edge_shadow=load_edge_shadow() if egx and section == 'TODAY' else None)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail='Unknown product view') from exc
 

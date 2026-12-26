@@ -23,6 +23,7 @@ from app.ui.ranking import (render_performance as render_ranking_performance,
                             render_pre_surge as render_ranking_pre_surge,
                             render_swing as render_ranking_swing,
                             summary as ranking_summary)
+from app.ui.edge_shadow import render_today as render_edge_shadow_today
 from app.ui.readiness import egx_readiness, render_readiness
 from app.ui.sections import (live_state, pre_surge_state, render_live, render_pre_surge,
                              source_delay)
@@ -146,7 +147,8 @@ def admitted_daily_observations(rows, market):
 
 def product_state(operational, market='ALL', section='TODAY', *, scan_history=None,
                   security_master=None, daily_observations=None, heartbeat=None, ranking=None,
-                  macro=None, context=None, us_ranking=None, experiment=None, learning=None):
+                  macro=None, context=None, us_ranking=None, experiment=None, learning=None,
+                  edge_shadow=None):
     if market not in MARKETS or section not in SECTIONS:
         raise ValueError('unknown product view')
     # Only EGX has a connected operational receipt reader. Do not imply US coverage.
@@ -208,6 +210,8 @@ def product_state(operational, market='ALL', section='TODAY', *, scan_history=No
     state['ranking_report'] = attach_experiment(state['ranking_report'], experiment)
     state['experiment'] = experiment if 'EGX' in selected else None
     state['learning'] = learning
+    # Recorded EDGE-SHADOW-v1 report with its LATEST/STALE/MISSING status (presentation only).
+    state['edge_shadow'] = edge_shadow if 'EGX' in selected and section == 'TODAY' else None
     state['us_ranking_report'] = (apply_context(us_ranking, market='US', context=context,
                                                 as_of=now.astimezone(ZoneInfo('America/New_York')).date())
                                   if 'US' in selected else None)
@@ -399,6 +403,7 @@ def render_product(state):
         content += render_legend()
         content += render_no_trade(report)
         if section == 'TODAY':
+            content += render_edge_shadow_today(state.get('edge_shadow'))
             content += render_top_opportunities(state.get('learning'), 'EGX', ranking=report,
                                                 experiment=state.get('experiment'))
             content += render_learning_today(state.get('learning'), 'EGX', ranking=report,

@@ -26,7 +26,7 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: pip install -r requirements-dev.txt
-      - run: python -m pytest -q -p no:cacheprovider tests/test_edge_backtest.py tests/test_edge_shadow.py tests/test_edge_ops.py
+      - run: python -m pytest -q -p no:cacheprovider tests/test_edge_backtest.py tests/test_edge_shadow.py tests/test_edge_ops.py tests/test_edge_today_ui.py
       - run: for f in tools/*.sh; do sh -n "$f"; done
 
   full:
