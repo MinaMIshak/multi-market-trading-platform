@@ -2,23 +2,23 @@
  "arms": {
   "TOPK": {
    "closed": {
-    "avg_loss_pct": -6.706,
-    "avg_mae_r": -0.727,
-    "avg_mfe_r": 0.206,
-    "avg_net_return_pct": -5.035,
-    "avg_sessions_held": 4.8,
+    "avg_loss_pct": -6.375,
+    "avg_mae_r": -0.659,
+    "avg_mfe_r": 0.176,
+    "avg_net_return_pct": -5.038,
+    "avg_sessions_held": 4.83,
     "avg_win_pct": 1.646,
-    "expectancy_r": -0.386,
+    "expectancy_r": -0.3692,
     "expectancy_r_ci90": [
-     -0.7462,
-     -0.0229
+     -0.6701,
+     -0.069
     ],
-    "max_drawdown": -0.0504,
-    "points": 5,
-    "profit_factor": 0.061,
-    "total_return": -0.0504,
-    "trades": 5,
-    "win_rate": 0.2
+    "max_drawdown": -0.0602,
+    "points": 6,
+    "profit_factor": 0.052,
+    "total_return": -0.0602,
+    "trades": 6,
+    "win_rate": 0.1667
    },
    "closed_trades": [
     {
@@ -95,41 +95,45 @@
      "sessions_held": 5,
      "signal_date": "2026-12-10",
      "ticker": "AJWA"
-    }
-   ],
-   "enter_at_next_close": [],
-   "late_excluded": 0,
-   "open": [
+    },
     {
      "entry": 0.459,
      "entry_date": "2026-12-20",
-     "exit": 0.441,
-     "exit_date": "9999-12-31",
-     "mae_r": 0.0,
-     "mfe_r": 0.0,
-     "net_r": -0.2480640099842876,
-     "net_return": -0.04400762081887455,
-     "planned_exit_after_sessions": 5,
+     "exit": 0.438,
+     "exit_date": "2026-12-27",
+     "mae_r": -0.31929824561403525,
+     "mfe_r": 0.02456140350877194,
+     "net_r": -0.2847223643739396,
+     "net_return": -0.05051097033711349,
      "rank": 70.0,
-     "reason": "OPEN",
-     "sessions_held": 4,
+     "reason": "TIME",
+     "sessions_held": 5,
      "signal_date": "2026-12-17",
-     "stop": 0.3776,
      "ticker": "COPR"
-    },
+    }
+   ],
+   "enter_at_next_close": [
+    {
+     "rank": 100.0,
+     "signal_date": "2026-12-27",
+     "ticker": "COSG"
+    }
+   ],
+   "late_excluded": 0,
+   "open": [
     {
      "entry": 8.0,
      "entry_date": "2026-12-21",
-     "exit": 8.46,
+     "exit": 8.44,
      "exit_date": "9999-12-31",
      "mae_r": 0.0,
      "mfe_r": 0.0,
-     "net_r": 0.4285185122237267,
-     "net_return": 0.052225693677266705,
+     "net_r": 0.40810799988955937,
+     "net_return": 0.04973816248654006,
      "planned_exit_after_sessions": 5,
      "rank": 80.0,
      "reason": "OPEN",
-     "sessions_held": 3,
+     "sessions_held": 4,
      "signal_date": "2026-12-20",
      "stop": 7.025,
      "ticker": "TWSA"
@@ -137,16 +141,16 @@
     {
      "entry": 11.64,
      "entry_date": "2026-12-21",
-     "exit": 11.44,
+     "exit": 11.52,
      "exit_date": "9999-12-31",
      "mae_r": 0.0,
      "mfe_r": 0.0,
-     "net_r": -0.2778997526875707,
-     "net_return": -0.022083958009965876,
+     "net_r": -0.19184461960298194,
+     "net_return": -0.015245384289755859,
      "planned_exit_after_sessions": 5,
      "rank": 73.76,
      "reason": "OPEN",
-     "sessions_held": 3,
+     "sessions_held": 4,
      "signal_date": "2026-12-20",
      "stop": 10.715,
      "ticker": "ETRS"
@@ -154,16 +158,16 @@
     {
      "entry": 12.41,
      "entry_date": "2026-12-21",
-     "exit": 12.33,
+     "exit": 13.57,
      "exit_date": "9999-12-31",
      "mae_r": 0.0,
      "mfe_r": 0.0,
-     "net_r": -0.21130094322385795,
-     "net_return": -0.01140178624797783,
+     "net_r": 1.6311968262059156,
+     "net_return": 0.08801928309934648,
      "planned_exit_after_sessions": 5,
      "rank": 72.65,
      "reason": "OPEN",
-     "sessions_held": 3,
+     "sessions_held": 4,
      "signal_date": "2026-12-20",
      "stop": 11.7404,
      "ticker": "SNFC"
@@ -171,16 +175,16 @@
     {
      "entry": 145.85,
      "entry_date": "2026-12-21",
-     "exit": 144.85,
+     "exit": 143.02,
      "exit_date": "9999-12-31",
      "mae_r": 0.0,
      "mfe_r": 0.0,
-     "net_r": -0.17163131195996212,
-     "net_return": -0.011809686728230906,
+     "net_r": -0.35307059767216453,
+     "net_return": -0.024294245052617236,
      "planned_exit_after_sessions": 5,
      "rank": 70.35,
      "reason": "OPEN",
-     "sessions_held": 3,
+     "sessions_held": 4,
      "signal_date": "2026-12-20",
      "stop": 135.8143,
      "ticker": "ETEL"
@@ -198,10 +202,10 @@
   }
  },
  "forward_start": "2026-12-10",
- "generated_at": "2026-12-27T11:00:05Z",
+ "generated_at": "2026-12-28T08:30:05Z",
  "last_regime_on": false,
- "last_session": "2026-12-24",
- "ledger_records": 11,
+ "last_session": "2026-12-27",
+ "ledger_records": 12,
  "live_money": "DISABLED",
  "version": "EDGE-SHADOW-v1"
 }
