@@ -2,23 +2,23 @@
  "arms": {
   "TOPK": {
    "closed": {
-    "avg_loss_pct": -6.375,
-    "avg_mae_r": -0.659,
-    "avg_mfe_r": 0.176,
-    "avg_net_return_pct": -5.038,
-    "avg_sessions_held": 4.83,
-    "avg_win_pct": 1.646,
-    "expectancy_r": -0.3692,
+    "avg_loss_pct": -5.022,
+    "avg_mae_r": -0.509,
+    "avg_mfe_r": 0.236,
+    "avg_net_return_pct": -2.825,
+    "avg_sessions_held": 4.89,
+    "avg_win_pct": 4.865,
+    "expectancy_r": -0.2228,
     "expectancy_r_ci90": [
-     -0.6701,
-     -0.069
+     -0.4726,
+     0.0437
     ],
     "max_drawdown": -0.0602,
-    "points": 6,
-    "profit_factor": 0.052,
-    "total_return": -0.0602,
-    "trades": 6,
-    "win_rate": 0.1667
+    "points": 9,
+    "profit_factor": 0.277,
+    "total_return": -0.0511,
+    "trades": 9,
+    "win_rate": 0.2222
    },
    "closed_trades": [
     {
@@ -110,51 +110,72 @@
      "sessions_held": 5,
      "signal_date": "2026-12-17",
      "ticker": "COPR"
-    }
-   ],
-   "enter_at_next_close": [
-    {
-     "rank": 100.0,
-     "signal_date": "2026-12-27",
-     "ticker": "COSG"
-    }
-   ],
-   "late_excluded": 0,
-   "open": [
+    },
     {
      "entry": 8.0,
      "entry_date": "2026-12-21",
-     "exit": 8.44,
-     "exit_date": "9999-12-31",
-     "mae_r": 0.0,
-     "mfe_r": 0.0,
-     "net_r": 0.40810799988955937,
-     "net_return": 0.04973816248654006,
-     "planned_exit_after_sessions": 5,
+     "exit": 8.69,
+     "exit_date": "2026-12-28",
+     "mae_r": -0.010256410256410033,
+     "mfe_r": 0.8717948717948709,
+     "net_r": 0.6632394040666244,
+     "net_return": 0.08083230237061989,
      "rank": 80.0,
-     "reason": "OPEN",
-     "sessions_held": 4,
+     "reason": "TIME",
+     "sessions_held": 5,
      "signal_date": "2026-12-20",
-     "stop": 7.025,
      "ticker": "TWSA"
     },
     {
      "entry": 11.64,
      "entry_date": "2026-12-21",
-     "exit": 11.52,
-     "exit_date": "9999-12-31",
-     "mae_r": 0.0,
-     "mfe_r": 0.0,
-     "net_r": -0.19184461960298194,
-     "net_return": -0.015245384289755859,
-     "planned_exit_after_sessions": 5,
+     "exit": 11.56,
+     "exit_date": "2026-12-28",
+     "mae_r": -0.28108108108108115,
+     "mfe_r": 0.032432432432431775,
+     "net_r": -0.14881705306068554,
+     "net_return": -0.011826097429650684,
      "rank": 73.76,
-     "reason": "OPEN",
-     "sessions_held": 4,
+     "reason": "TIME",
+     "sessions_held": 5,
      "signal_date": "2026-12-20",
-     "stop": 10.715,
      "ticker": "ETRS"
     },
+    {
+     "entry": 145.85,
+     "entry_date": "2026-12-21",
+     "exit": 143.51,
+     "exit_date": "2026-12-28",
+     "mae_r": -0.33281138790035647,
+     "mfe_r": 0.15943060498220596,
+     "net_r": -0.3044884938475849,
+     "net_return": -0.020951385173409887,
+     "rank": 70.35,
+     "reason": "TIME",
+     "sessions_held": 5,
+     "signal_date": "2026-12-20",
+     "ticker": "ETEL"
+    }
+   ],
+   "enter_at_next_close": [
+    {
+     "rank": 85.0,
+     "signal_date": "2026-12-28",
+     "ticker": "SUGR"
+    },
+    {
+     "rank": 80.0,
+     "signal_date": "2026-12-28",
+     "ticker": "ICID"
+    },
+    {
+     "rank": 72.0,
+     "signal_date": "2026-12-28",
+     "ticker": "TWSA"
+    }
+   ],
+   "late_excluded": 0,
+   "open": [
     {
      "entry": 12.41,
      "entry_date": "2026-12-21",
@@ -173,21 +194,21 @@
      "ticker": "SNFC"
     },
     {
-     "entry": 145.85,
-     "entry_date": "2026-12-21",
-     "exit": 143.02,
+     "entry": 1.8,
+     "entry_date": "2026-12-28",
+     "exit": 1.8,
      "exit_date": "9999-12-31",
      "mae_r": 0.0,
      "mfe_r": 0.0,
-     "net_r": -0.35307059767216453,
-     "net_return": -0.024294245052617236,
+     "net_r": -0.040873365033465885,
+     "net_return": -0.004987523709440778,
      "planned_exit_after_sessions": 5,
-     "rank": 70.35,
+     "rank": 100.0,
      "reason": "OPEN",
-     "sessions_held": 4,
-     "signal_date": "2026-12-20",
-     "stop": 135.8143,
-     "ticker": "ETEL"
+     "sessions_held": 0,
+     "signal_date": "2026-12-27",
+     "stop": 1.5804,
+     "ticker": "COSG"
     }
    ]
   },
@@ -202,10 +223,10 @@
   }
  },
  "forward_start": "2026-12-10",
- "generated_at": "2026-12-28T11:00:06Z",
+ "generated_at": "2026-12-29T08:30:05Z",
  "last_regime_on": false,
- "last_session": "2026-12-27",
- "ledger_records": 12,
+ "last_session": "2026-12-28",
+ "ledger_records": 13,
  "live_money": "DISABLED",
  "version": "EDGE-SHADOW-v1"
 }
