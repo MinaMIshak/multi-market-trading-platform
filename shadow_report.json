@@ -3,22 +3,22 @@
   "TOPK": {
    "closed": {
     "avg_loss_pct": -5.022,
-    "avg_mae_r": -0.509,
-    "avg_mfe_r": 0.236,
-    "avg_net_return_pct": -2.825,
-    "avg_sessions_held": 4.89,
-    "avg_win_pct": 4.865,
-    "expectancy_r": -0.2228,
+    "avg_mae_r": -0.491,
+    "avg_mfe_r": 0.388,
+    "avg_net_return_pct": -2.047,
+    "avg_sessions_held": 4.9,
+    "avg_win_pct": 4.894,
+    "expectancy_r": -0.1087,
     "expectancy_r_ci90": [
-     -0.4726,
-     0.0437
+     -0.3934,
+     0.204
     ],
     "max_drawdown": -0.0602,
-    "points": 9,
-    "profit_factor": 0.277,
-    "total_return": -0.0511,
-    "trades": 9,
-    "win_rate": 0.2222
+    "points": 10,
+    "profit_factor": 0.418,
+    "total_return": -0.0417,
+    "trades": 10,
+    "win_rate": 0.3
    },
    "closed_trades": [
     {
@@ -142,6 +142,21 @@
      "ticker": "ETRS"
     },
     {
+     "entry": 12.41,
+     "entry_date": "2026-12-21",
+     "exit": 13.09,
+     "exit_date": "2026-12-28",
+     "mae_r": -0.32853333333333407,
+     "mfe_r": 1.7621333333333316,
+     "net_r": 0.9179718832008371,
+     "net_return": 0.049533707868123944,
+     "rank": 72.65,
+     "reason": "TIME",
+     "sessions_held": 5,
+     "signal_date": "2026-12-20",
+     "ticker": "SNFC"
+    },
+    {
      "entry": 145.85,
      "entry_date": "2026-12-21",
      "exit": 143.51,
@@ -157,58 +172,93 @@
      "ticker": "ETEL"
     }
    ],
-   "enter_at_next_close": [
-    {
-     "rank": 85.0,
-     "signal_date": "2026-12-28",
-     "ticker": "SUGR"
-    },
-    {
-     "rank": 80.0,
-     "signal_date": "2026-12-28",
-     "ticker": "ICID"
-    },
-    {
-     "rank": 72.0,
-     "signal_date": "2026-12-28",
-     "ticker": "TWSA"
-    }
-   ],
+   "enter_at_next_close": [],
    "late_excluded": 0,
    "open": [
     {
-     "entry": 12.41,
-     "entry_date": "2026-12-21",
-     "exit": 13.57,
-     "exit_date": "9999-12-31",
-     "mae_r": 0.0,
-     "mfe_r": 0.0,
-     "net_r": 1.6311968262059156,
-     "net_return": 0.08801928309934648,
-     "planned_exit_after_sessions": 5,
-     "rank": 72.65,
-     "reason": "OPEN",
-     "sessions_held": 4,
-     "signal_date": "2026-12-20",
-     "stop": 11.7404,
-     "ticker": "SNFC"
-    },
-    {
      "entry": 1.8,
      "entry_date": "2026-12-28",
-     "exit": 1.8,
+     "exit": 1.83,
      "exit_date": "9999-12-31",
      "mae_r": 0.0,
      "mfe_r": 0.0,
-     "net_r": -0.040873365033465885,
-     "net_return": -0.004987523709440778,
+     "net_r": 0.09503077806963557,
+     "net_return": 0.011596017562068628,
      "planned_exit_after_sessions": 5,
      "rank": 100.0,
      "reason": "OPEN",
-     "sessions_held": 0,
+     "sessions_held": 1,
      "signal_date": "2026-12-27",
      "stop": 1.5804,
      "ticker": "COSG"
+    },
+    {
+     "entry": 58.01,
+     "entry_date": "2026-12-29",
+     "exit": 58.01,
+     "exit_date": "9999-12-31",
+     "mae_r": 0.0,
+     "mfe_r": 0.0,
+     "net_r": -0.04551199444253173,
+     "net_return": -0.004987523709440889,
+     "planned_exit_after_sessions": 5,
+     "rank": 85.0,
+     "reason": "OPEN",
+     "sessions_held": 0,
+     "signal_date": "2026-12-28",
+     "stop": 51.6529,
+     "ticker": "SUGR"
+    },
+    {
+     "entry": 22.27,
+     "entry_date": "2026-12-29",
+     "exit": 22.27,
+     "exit_date": "9999-12-31",
+     "mae_r": 0.0,
+     "mfe_r": 0.0,
+     "net_r": -0.04462009016153359,
+     "net_return": -0.004987523709440778,
+     "planned_exit_after_sessions": 5,
+     "rank": 80.0,
+     "reason": "OPEN",
+     "sessions_held": 0,
+     "signal_date": "2026-12-28",
+     "stop": 19.7807,
+     "ticker": "ICID"
+    },
+    {
+     "entry": 8.68,
+     "entry_date": "2026-12-29",
+     "exit": 8.68,
+     "exit_date": "9999-12-31",
+     "mae_r": 0.0,
+     "mfe_r": 0.0,
+     "net_r": -0.03424202718481525,
+     "net_return": -0.004987523709440667,
+     "planned_exit_after_sessions": 5,
+     "rank": 72.0,
+     "reason": "OPEN",
+     "sessions_held": 0,
+     "signal_date": "2026-12-28",
+     "stop": 7.4157,
+     "ticker": "TWSA"
+    },
+    {
+     "entry": 9.29,
+     "entry_date": "2026-12-29",
+     "exit": 9.29,
+     "exit_date": "9999-12-31",
+     "mae_r": 0.0,
+     "mfe_r": 0.0,
+     "net_r": -0.048956779898102126,
+     "net_return": -0.004987523709440667,
+     "planned_exit_after_sessions": 5,
+     "rank": 70.0,
+     "reason": "OPEN",
+     "sessions_held": 0,
+     "signal_date": "2026-12-28",
+     "stop": 8.3436,
+     "ticker": "KABO"
     }
    ]
   },
@@ -223,10 +273,10 @@
   }
  },
  "forward_start": "2026-12-10",
- "generated_at": "2026-12-29T11:00:05Z",
+ "generated_at": "2026-12-30T08:30:05Z",
  "last_regime_on": false,
- "last_session": "2026-12-28",
- "ledger_records": 13,
+ "last_session": "2026-12-29",
+ "ledger_records": 14,
  "live_money": "DISABLED",
  "version": "EDGE-SHADOW-v1"
 }

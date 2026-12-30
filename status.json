@@ -1,9 +1,9 @@
 {
- "backup": "OK",
- "last_run_at": "2026-12-29T11:00:13.098234+00:00",
+ "backup": null,
+ "last_run_at": "2026-12-30T08:30:10.272164+00:00",
  "last_run_result": "OK",
- "last_session": "2026-12-28",
- "last_success_at": "2026-12-29T11:00:13.098234+00:00",
- "ledger_records": 13,
+ "last_session": "2026-12-29",
+ "last_success_at": "2026-12-30T08:30:10.272164+00:00",
+ "ledger_records": 14,
  "revision": "a38e6d85679bc488ee9cd2714469b7b8eeebfe01"
 }
