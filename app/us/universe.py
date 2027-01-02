@@ -107,6 +107,12 @@ def parse_scanner(payload: bytes) -> list[dict]:
 
 def build_universe(master: dict, scanner_rows: list[dict], *, size: int = 500) -> dict:
     eligible, excluded = [], {"NOT_IN_MASTER": 0, "ETF_IN_MASTER": 0}
+    for row in scanner_rows:
+        # Rows come from parse_scanner; anything else is malformed: fail closed instead of ranking it.
+        volume, close = row.get("avg_dollar_volume_30d"), row.get("close")
+        if type(volume) is not Decimal or type(close) is not Decimal or not volume.is_finite() or volume <= 0 \
+                or not close.is_finite() or close <= 0:
+            raise UniverseError(f"scanner row {row.get('ticker')!r} lacks positive Decimal liquidity")
     for row in sorted(scanner_rows, key=lambda r: (-r["avg_dollar_volume_30d"], r["ticker"])):
         listing = master.get(row["ticker"])
         if listing is None:

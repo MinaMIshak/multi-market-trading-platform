@@ -43,6 +43,13 @@ def test_master_and_universe_selection_by_dollar_volume():
     assert universe["excluded"] == {"NOT_IN_MASTER": 1, "ETF_IN_MASTER": 1}
     assert universe["floor_avg_dollar_volume_30d"] == "2099" and "current liquidity" in universe["rule"]
     assert normalize("brk/b") == "BRK.B"
+    # Rows not shaped by parse_scanner fail closed with UniverseError, even for symbols outside the master.
+    for bad in ({"avg_dollar_volume_30d": 5.0}, {"close": 300.0}, {"avg_dollar_volume_30d": Decimal("NaN")},
+                {"avg_dollar_volume_30d": Decimal(0)}, {"close": Decimal(-1)}):
+        with pytest.raises(UniverseError, match="liquidity"):
+            build_universe(master, [{**rows[0], **bad}] + rows[1:], size=3)
+        with pytest.raises(UniverseError, match="liquidity"):
+            build_universe(master, rows + [{**rows[0], "ticker": "NOTLISTED", **bad}], size=3)
     with pytest.raises(UniverseError):
         parse_master("Symbol|Security Name\nA|B\n", master_texts()[1])
     with pytest.raises(UniverseError):
