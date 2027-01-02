@@ -32,9 +32,6 @@ jobs:
   full:
     name: full suite
     runs-on: ubuntu-24.04
-    # Informational until the pre-existing US failure is fixed
-    # (tests/test_us_new_listings.py::test_ambiguous_or_malformed_inputs_fail_closed, frozen US scope).
-    continue-on-error: true
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
